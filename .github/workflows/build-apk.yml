@@ -380,27 +380,16 @@ jobs:
             fs.writeFileSync(p, xml);
           '
 
-            - name: Apply Cozy Journal App Icon
+                  - name: Apply Cozy Journal App Icon
         run: |
           if [ -f icon-512.png ]; then
-            python3 -m pip install -q pillow
-            python3 - << 'EOF'
-          from PIL import Image
-          src = Image.open("icon-512.png").convert("RGBA")
-          bg_color = src.getpixel((10, 10))
-          fg = Image.new("RGBA", (512, 512), bg_color)
-          inner = src.resize((368, 368), Image.Resampling.LANCZOS)
-          fg.paste(inner, (72, 72))
-          fg.save("adaptive-fg.png", "PNG")
-          EOF
-
             for dir in android/app/src/main/res/mipmap-*; do
               case "$dir" in
                 *anydpi*) ;;
                 *)
-                  cp adaptive-fg.png "$dir/ic_launcher.png"
-                  cp adaptive-fg.png "$dir/ic_launcher_round.png"
-                  cp adaptive-fg.png "$dir/ic_launcher_foreground.png"
+                  cp icon-512.png "$dir/ic_launcher.png"
+                  cp icon-512.png "$dir/ic_launcher_round.png"
+                  cp icon-512.png "$dir/ic_launcher_foreground.png"
                   ;;
               esac
             done
@@ -409,7 +398,7 @@ jobs:
             cat << 'EOF' > android/app/src/main/res/values/ic_launcher_background.xml
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="ic_launcher_background">#FBF7EB</color>
+              <color name="ic_launcher_background">#E56F67</color>
           </resources>
           EOF
 
