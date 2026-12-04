@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FDF7F2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PikaDay" />
+  <title>PikaDay — Cozy Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FDF7F2;
+      --paper: #FFFDFB;
+      --sage: #6A997E;
+      --sage-dark: #4B755D;
+      --sage-soft: #EBF5EF;
+      --blush: #E89B9B;
+      --blush-soft: #FDEEEF;
+      --text: #3B3330;
+      --muted: #8C7F7A;
+      --stitch: #DFCFC5;
+      --border: #EFE3DA;
+      --danger: #D15B5B;
+      --shadow: 0 8px 24px rgba(92, 72, 62, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Quicksand", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#E8D9CE 0.85px, transparent 0.85px);
+      background-size: 18px 18px;
+      color: var(--text);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(253, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1.5px dashed #D8C5B8;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .menu-btn span {
+      width: 16px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      display: block;
+    }
+
+    .header-title {
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: #5C4742;
+      letter-spacing: 0.3px;
+    }
+
+    .add-pill {
+      background: var(--blush-soft);
+      color: #A85757;
+      border: 1.5px dashed #EAB8B8;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 4px 16px 36px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: softFade 0.2s ease;
+    }
+
+    @keyframes softFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top 2 Cute Mini Cards */
+    .mini-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .mini-card {
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 84px;
+    }
+
+    .mini-card.time-card {
+      background: #F0F7F2;
+      border: 1.5px dashed #BDD8C7;
+    }
+
+    .mini-card.water-card {
+      background: #FEF1F2;
+      border: 1.5px dashed #EFC2C6;
+    }
+
+    .mini-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+    }
+
+    .mini-big {
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+    }
+
+    .mini-sub {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .water-plus {
+      background: #FFFFFF;
+      color: #C46868;
+      border: 1.5px solid #F0C6CA;
+      border-radius: 12px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(196, 104, 104, 0.12);
+    }
+
+    .water-plus:active {
+      transform: scale(0.93);
+    }
+
+    /* Active Snooze Pill */
+    .snooze-pill {
+      background: #FFF7DE;
+      border: 1.5px dashed #E6CE8A;
+      color: #7A5C12;
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .snooze-pill.hidden {
+      display: none;
+    }
+
+    .snooze-pill button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* COZY JOURNAL TIMETABLE SHEET */
+    .journal-sheet {
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 26px;
+      padding: 14px 12px 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .journal-inner {
+      border: 1.5px dashed #E6D7CC;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .journal-head {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      background: #F9EFEA;
+      border-bottom: 1.5px dashed #E4D2C7;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #7D645D;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .journal-head div {
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .journal-head div:first-child {
+      border-right: 1.5px dashed #E4D2C7;
+    }
+
+    .journal-head div:last-child {
+      text-align: left;
+      padding-left: 14px;
+    }
+
+    .timetable-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Swipe-Right Wrapper */
+    .swipe-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px dashed #EFE4DC;
+      background: #FCE3E3;
+    }
+
+    .swipe-wrapper:last-child {
+      border-bottom: none;
+    }
+
+    .swipe-delete-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #FBD6D6, #FCE8E8);
+      color: #B84A4A;
+      display: flex;
+      align-items: center;
+      padding-left: 18px;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+
+    /* Individual Planner Row */
+    .planner-row {
+      position: relative;
+      z-index: 2;
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      align-items: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, opacity 0.2s ease;
+      touch-action: pan-y;
+    }
+
+    .planner-row.is-now {
+      background: #F4FBF6;
+    }
+
+    .planner-row.is-done .activity-main,
+    .planner-row.is-done .time-col {
+      opacity: 0.56;
+    }
+
+    .planner-row.is-off {
+      opacity: 0.45;
+      filter: grayscale(0.4);
+    }
+
+    /* Left Column: Pastel Time Pill */
+    .time-col {
+      padding: 10px 8px;
+      border-right: 1.5px dashed #E4D2C7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .time-pill {
+      width: 100%;
+      text-align: center;
+      padding: 6px 6px;
+      border-radius: 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #4A3F3B;
+      background: var(--pill-bg, #EFE6FA);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .time-end {
+      font-size: 0.68rem;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    /* Alternating Cozy Pastel Pills */
+    .swipe-wrapper:nth-child(6n+1) .time-pill { --pill-bg: #EFE6FA; color: #5B4678; }
+    .swipe-wrapper:nth-child(6n+2) .time-pill { --pill-bg: #FDE5DA; color: #8A4B36; }
+    .swipe-wrapper:nth-child(6n+3) .time-pill { --pill-bg: #E2F3E8; color: #396B4E; }
+    .swipe-wrapper:nth-child(6n+4) .time-pill { --pill-bg: #FDF2CC; color: #82651C; }
+    .swipe-wrapper:nth-child(6n+5) .time-pill { --pill-bg: #E2F1FA; color: #2E6482; }
+    .swipe-wrapper:nth-child(6n+6) .time-pill { --pill-bg: #FCE3EC; color: #87415C; }
+
+    .shift-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #9A6B19;
+      margin-top: 3px;
+    }
+
+    /* Right Column: Activity + Icon + Check */
+    .activity-col {
+      padding: 11px 11px 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .activity-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .activity-title {
+      font-size: 0.91rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .planner-row.is-done .activity-title {
+      text-decoration: line-through;
+    }
+
+    .activity-icon {
+      font-size: 1.12rem;
+      flex-shrink: 0;
+    }
+
+    .sparkle-mark {
+      font-size: 0.72rem;
+      color: #D4A59A;
+      flex-shrink: 0;
+    }
+
+    .now-dot {
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.61rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.6px solid #D6C5BA;
+      background: #FFFDFB;
+      color: transparent;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .check-circle.checked {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    /* Tap-to-Edit Sticky Note Footer */
+    .journal-footer-wrap {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .journal-footer-note {
+      display: inline-block;
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1rem;
+      color: #846D65;
+      padding: 4px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .journal-footer-note:active {
+      background: #F7EFEA;
+    }
+
+    .note-edit-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .note-edit-bar.hidden {
+      display: none;
+    }
+
+    .note-edit-bar input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 12px;
+      border: 1.5px dashed #D8C5B8;
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .note-edit-bar button {
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Undo Toast */
+    .undo-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #3B3330;
+      color: #FFFDFB;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 22px rgba(45, 36, 33, 0.25);
+      z-index: 80;
+    }
+
+    .undo-toast.hidden {
+      display: none;
+    }
+
+    .undo-toast button {
+      background: #F6C5C5;
+      color: #4A2424;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Slide-Out Left Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 51, 48, 0.35);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 272px;
+      background: var(--bg);
+      border-right: 1.5px dashed var(--stitch);
+      z-index: 70;
+      padding: 22px 16px;
+      transform: translateX(-100%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-brand {
+      padding: 0 6px 14px;
+      border-bottom: 1.5px dashed var(--stitch);
+      margin-bottom: 14px;
+    }
+
+    .drawer-brand h2 {
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1.48rem;
+      color: var(--sage-dark);
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      background: #FFF3DC;
+      border: 1px solid #F0D9A8;
+      color: #8A5E14;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Profile Switcher inside Drawer */
+    .profile-box {
+      background: var(--paper);
+      border: 1.5px dashed var(--stitch);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .profile-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+      padding-left: 2px;
+    }
+
+    .profile-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .profile-tab {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .profile-tab.active {
+      background: var(--sage);
+      color: #FFFFFF;
+      border-color: var(--sage);
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+    }
+
+    .drawer-foot {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 12px 6px 0;
+    }
+
+    /* Secondary Pages Cards */
+    .setting-card {
+      background: var(--paper);
+      border: 1.5px dashed var(--stitch);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .setting-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .setting-card p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .voice-diag {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #6F5E58;
+      background: var(--bg);
+      padding: 8px 10px;
+      border-radius: 11px;
+    }
+
+    .cozy-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cozy-btn.soft {
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+    }
+
+    .cozy-btn.blush {
+      background: var(--blush-soft);
+      color: #B85C5C;
+    }
+
+    .goal-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .goal-row input {
+      width: 80px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .backup-area {
+      width: 100%;
+      min-height: 76px;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* FULL-SCREEN ALARM OVERLAY */
+    .alarm-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(165deg, #2A2321, #1A1514);
+      color: #FFFFFF;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 22px 34px;
+      text-align: center;
+    }
+
+    .alarm-overlay.hidden {
+      display: none;
+    }
+
+    .alarm-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .alarm-emoji {
+      font-size: 3.8rem;
+      margin-bottom: 10px;
+      animation: gentleBounce 1.4s infinite ease-in-out;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .alarm-time {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #F6C8C8;
+      margin-bottom: 6px;
+    }
+
+    .alarm-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .alarm-voice {
+      font-size: 0.92rem;
+      color: #DFD5D2;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .alarm-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .shift-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .shift-box select {
+      background: #3B312E;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .snooze-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .snooze-btn {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      padding: 14px 6px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .done-btn {
+      background: #77B28E;
+      color: #102418;
+      border: none;
+      padding: 16px;
+      border-radius: 18px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* EDIT / ADD BOTTOM SHEET */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 51, 48, 0.42);
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .sheet {
+      background: var(--paper);
+      width: 100%;
+      max-width: 500px;
+      border-radius: 28px 28px 0 0;
+      padding: 20px 20px 26px;
+      border-top: 2px dashed var(--stitch);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h3 {
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1.3rem;
+      color: #5C4742;
+    }
+
+    .close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .time-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .toggle-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 13px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-save {
+      flex: 1;
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: var(--blush-soft);
+      color: #C45C5C;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="menu-btn" aria-label="Open menu" onclick="openDrawer()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="header-title" id="headerTitle">PikaDay ♡</div>
+    </div>
+    <button class="add-pill" id="headerAddBtn" onclick="openModal()">+ Slot</button>
+  </header>
+
+  <!-- Left Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div>
+      <div class="drawer-brand">
+        <h2>PikaDay 🌿</h2>
+        <div class="streak-pill" id="streakBadge">🔥 Streak: 0 Days</div>
+      </div>
+
+      <!-- Profile Switcher -->
+      <div class="profile-box">
+        <div class="profile-box-label">Routine Mode</div>
+        <div class="profile-tabs">
+          <button class="profile-tab active" id="profRegularBtn" onclick="switchProfile('regular')">🌿 Regular</button>
+          <button class="profile-tab" id="profSundayBtn" onclick="switchProfile('sunday')">🌸 Sunday/Off</button>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-page="home" onclick="switchPage('home')">
+          📅 Timetable
+        </button>
+        <button class="nav-item" data-page="alerts" onclick="switchPage('alerts')">
+          🔔 Alarm & Sound
+        </button>
+        <button class="nav-item" data-page="controls" onclick="switchPage('controls')">
+          ⚙️ Controls & Backup
+        </button>
+      </nav>
+    </div>
+    <div class="drawer-foot">
+      Tap = edit • Right swipe = delete ✦
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- PAGE 1: HOME -->
+    <section class="page active" id="page-home">
+      <div class="mini-cards">
+        <div class="mini-card time-card">
+          <div class="mini-label">🕒 Abhi Time</div>
+          <div>
+            <div class="mini-big" id="miniClock">00:00 AM</div>
+            <div class="mini-sub" id="miniDate">--</div>
+          </div>
+        </div>
+
+        <div class="mini-card water-card">
+          <div class="mini-label">💧 Paani Piya</div>
+          <div class="mini-value-row">
+            <div>
+              <div class="mini-big" id="miniWater">0 / 8</div>
+              <div class="mini-sub">glass aaj</div>
+            </div>
+            <button class="water-plus" onclick="addWater()">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Snooze Pill -->
+      <div class="snooze-pill hidden" id="snoozePill">
+        <span id="snoozeText">Snoozed...</span>
+        <button onclick="cancelSnooze()">Cancel</button>
+      </div>
+
+      <!-- Cozy Journal Timetable Sheet -->
+      <div class="journal-sheet">
+        <div class="journal-inner">
+          <div class="journal-head">
+            <div>Time ♡</div>
+            <div>Activity ✦</div>
+          </div>
+          <div class="timetable-list" id="timetableList"></div>
+        </div>
+
+        <!-- Tap-to-Edit Sticky Note -->
+        <div class="journal-footer-wrap">
+          <div class="journal-footer-note" id="stickyNoteText" onclick="openNoteEditor()">
+            Consistency today, success tomorrow ♡
+          </div>
+          <div class="note-edit-bar hidden" id="noteEditBar">
+            <input type="text" id="stickyNoteInput" maxlength="70" placeholder="Apna reminder note likho..." />
+            <button onclick="saveStickyNote()">Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: ALARM & SOUND -->
+    <section class="page" id="page-alerts">
+      <div class="setting-card">
+        <h3>🔔 Full-Screen Alert Test</h3>
+        <p>Media Volume full rakh kar check karo ki chime sound, voice aur +5 / +10 min snooze kaisa chalta hai.</p>
+        <button class="cozy-btn" onclick="triggerTestAlarm()">Test Alert Chalao</button>
+        <div class="voice-diag" id="voiceDiagText">Voice Engine check ho raha hai...</div>
+      </div>
+
+      <div class="setting-card">
+        <h3>🔊 Sound & Voice Activate</h3>
+        <p>Chime aur bolne wale engine ko ek tap se wake-up karein.</p>
+        <button class="cozy-btn soft" id="soundStatusBtn" onclick="unlockAudio(true)">Chime & Voice Test Karein</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>🌙 Screen Awake Mode</h3>
+        <p>Padhai ya raat ke time screen ko band hone se rokne ke liye on kar sakte ho.</p>
+        <button class="cozy-btn soft" id="wakeLockBtn" onclick="toggleWakeLock()">Screen Active: OFF</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>💧 Daily Paani Target</h3>
+        <p>Roz kitne glass paani peene ka goal rakhna hai?</p>
+        <div class="goal-row">
+          <input type="number" id="waterGoalInput" min="1" max="20" value="8" />
+          <button class="cozy-btn soft" onclick="saveWaterGoal()">Goal Save Karein</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: CONTROLS & BACKUP -->
+    <section class="page" id="page-controls">
+      <div class="setting-card">
+        <h3>📦 Timetable Backup & Restore</h3>
+        <p>Apna timetable copy karke safe rakh lo, ya purana backup paste karke wapas lao.</p>
+        <textarea class="backup-area" id="backupBox" placeholder="Yahan backup code dikhega ya paste karein..."></textarea>
+        <div class="backup-row">
+          <button class="cozy-btn soft" onclick="exportBackup()">📋 Copy Backup</button>
+          <button class="cozy-btn" onclick="importBackup()">📥 Restore</button>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <h3>↺ Shifted Schedule Wapas Normal Karein</h3>
+        <p>Agar snooze karte waqt schedule aage badh gaya tha, to wapas original time par lao.</p>
+        <button class="cozy-btn soft" onclick="resetAllShifts()">Original Time Par Lao</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>✅ Aaj Ki Progress Reset</h3>
+        <p>Aaj ke completed tick marks aur paani count ko zero se shuru karein.</p>
+        <button class="cozy-btn soft" onclick="resetTodayProgress()">Aaj Ka Progress Reset Karein</button>
+      </div>
+
+      <div class="setting-card">
+        <h3>🗑️ Default Timetable Wapas Lao</h3>
+        <p>Saare custom changes hata kar shuru wala default routine load karein.</p>
+        <button class="cozy-btn blush" onclick="resetDefaultRoutine()">Default Routine Reset</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Undo Toast for Swipe Delete -->
+  <div class="undo-toast hidden" id="undoToast">
+    <span>Slot hata diya</span>
+    <button onclick="undoDelete()">Undo</button>
+  </div>
+
+  <!-- FULL-SCREEN ALARM OVERLAY -->
+  <div class="alarm-overlay hidden" id="alarmOverlay">
+    <div>
+      <span class="alarm-pill">⏰ PIKADAY ALERT</span>
+    </div>
+
+    <div>
+      <div class="alarm-emoji" id="alarmEmoji">⏰</div>
+      <div class="alarm-time" id="alarmTime">06:00 AM</div>
+      <div class="alarm-title" id="alarmTitle">Subah Uthna</div>
+      <div class="alarm-voice" id="alarmVoice">Pika Boy, ab uthne ka time ho gaya hai!</div>
+    </div>
+
+    <div class="alarm-controls">
+      <div class="shift-box">
+        <span>Busy ho? Snooze:</span>
+        <select id="snoozeMode">
+          <option value="single">Sirf yehi task aage badhe</option>
+          <option value="cascade">Pura schedule shift ho</option>
+        </select>
+      </div>
+
+      <div class="snooze-grid">
+        <button class="snooze-btn" onclick="snoozeAlarm(5)">+5 min</button>
+        <button class="snooze-btn" onclick="snoozeAlarm(10)">+10 min</button>
+        <button class="snooze-btn" onclick="snoozeAlarm(15)">+15 min</button>
+      </div>
+
+      <button class="done-btn" onclick="completeActiveAlarm()">✅ Done — Kar Liya</button>
+    </div>
+  </div>
+
+  <!-- EDIT / ADD BOTTOM SHEET -->
+  <div class="modal-backdrop hidden" id="slotModal" onclick="handleModalBackdrop(event)">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="modalHeading">Slot Edit Karein ✎</h3>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="editId" />
+
+      <div class="time-two-col">
+        <div class="field">
+          <label>Start Time (Alarm)</label>
+          <input type="time" id="inpTime" />
+        </div>
+        <div class="field">
+          <label>End Time (Optional)</label>
+          <input type="time" id="inpEndTime" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Kya Karna Hai</label>
+        <input type="text" id="inpTitle" placeholder="Jaise: Physics Revision" />
+      </div>
+
+      <div class="field">
+        <label>Icon / Category</label>
+        <select id="inpCategory">
+          <option value="wake">☀️ Subah Uthna</option>
+          <option value="study">📚 Padhai</option>
+          <option value="water">💧 Paani Peena</option>
+          <option value="food">🍲 Khana / Nashta</option>
+          <option value="sleep">🌙 Sona</option>
+          <option value="other">🌸 Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Phone Kya Bol Kar Bataye</label>
+        <input type="text" id="inpVoice" placeholder="Jaise: Pika Boy, paani pee lo" />
+      </div>
+
+      <div class="toggle-line">
+        <span>Is slot ka alarm on rakhein</span>
+        <input type="checkbox" id="inpEnabled" checked style="width:20px; height:20px; accent-color: var(--sage);" />
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn-del" id="btnDelete" onclick="deleteSlot()">Delete</button>
+        <button class="btn-save" onclick="saveSlot()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ICONS = {
+      wake: "☀️",
+      study: "📚",
+      water: "💧",
+      food: "🍲",
+      sleep: "🌙",
+      other: "🌸"
+    };
+
+    const DEFAULT_REGULAR = [
+      { id: "r1", baseTime: "06:00", endTime: "06:30", shiftMins: 0, title: "Subah Uthna & Fresh Hona", category: "wake", voice: "Good morning Pika Boy! Subah ke 6 baj gaye hain, ab uth jao.", enabled: true },
+      { id: "r2", baseTime: "06:30", endTime: "", shiftMins: 0, title: "1 Glass Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", enabled: true },
+      { id: "r3", baseTime: "07:00", endTime: "09:30", shiftMins: 0, title: "Physics Padhna", category: "study", voice: "Ab Physics padhne ka time ho gaya hai.", enabled: true },
+      { id: "r4", baseTime: "09:30", endTime: "10:15", shiftMins: 0, title: "Subah Ka Nashta", category: "food", voice: "Ab nashta karne aur paani peene ka time hai.", enabled: true },
+      { id: "r5", baseTime: "10:15", endTime: "13:00", shiftMins: 0, title: "Chemistry Padhna", category: "study", voice: "Chalo ab Chemistry padhne ka time ho gaya hai.", enabled: true },
+      { id: "r6", baseTime: "13:00", endTime: "14:00", shiftMins: 0, title: "Dopahar Ka Khana", category: "food", voice: "Dopahar ka khana khane ka time ho gaya hai.", enabled: true },
+      { id: "r7", baseTime: "14:30", endTime: "", shiftMins: 0, title: "Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", enabled: true },
+      { id: "r8", baseTime: "16:00", endTime: "18:30", shiftMins: 0, title: "Biology Padhna", category: "study", voice: "Ab Biology padhne ka time ho gaya hai.", enabled: true },
+      { id: "r9", baseTime: "20:00", endTime: "20:45", shiftMins: 0, title: "Raat Ka Khana", category: "food", voice: "Dinner ka time ho gaya hai, khana kha lo.", enabled: true },
+      { id: "r10", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Din pura hua Pika Boy. Ab phone rakho aur so jao.", enabled: true }
+    ];
+
+    const DEFAULT_SUNDAY = [
+      { id: "su1", baseTime: "07:30", endTime: "08:15", shiftMins: 0, title: "Relaxed Wake Up & Fresh", category: "wake", voice: "Good morning Pika Boy! Aaj Sunday hai, aaram se uth jao.", enabled: true },
+      { id: "su2", baseTime: "08:30", endTime: "09:15", shiftMins: 0, title: "Nashta & Paani", category: "food", voice: "Nashta aur paani ka time ho gaya hai.", enabled: true },
+      { id: "su3", baseTime: "10:00", endTime: "12:30", shiftMins: 0, title: "Weekly Revision / Test", category: "study", voice: "Ab weekly revision karne ka time ho gaya hai.", enabled: true },
+      { id: "su4", baseTime: "13:00", endTime: "14:30", shiftMins: 0, title: "Lunch & Power Nap", category: "food", voice: "Dopahar ka khana kha lo aur thoda rest kar lo.", enabled: true },
+      { id: "su5", baseTime: "17:00", endTime: "19:00", shiftMins: 0, title: "Creative / Free Time", category: "other", voice: "Ab apna creative ya free time enjoy karo.", enabled: true },
+      { id: "su6", baseTime: "20:30", endTime: "21:15", shiftMins: 0, title: "Dinner & Next Week Plan", category: "food", voice: "Dinner kar lo aur kal ki taiyari kar lo.", enabled: true },
+      { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", enabled: true }
+    ];
+
+    let state = {
+      dateKey: getTodayKey(),
+      activeProfile: "regular",
+      profiles: {
+        regular: JSON.parse(JSON.stringify(DEFAULT_REGULAR)),
+        sunday: JSON.parse(JSON.stringify(DEFAULT_SUNDAY))
+      },
+      completedByProfile: {
+        regular: [],
+        sunday: []
+      },
+      waterCount: 0,
+      waterGoal: 8,
+      stickyNote: "Consistency today, success tomorrow ♡",
+      streakCount: 0,
+      lastStreakDate: "",
+      activeSnooze: null,
+      triggeredLog: {}
+    };
+
+    let activeAlarmTask = null;
+    let alarmLoop = null;
+    let audioCtx = null;
+    let audioReady = false;
+    let wakeLock = null;
+    let currentPage = "home";
+    let lastSwipedAt = 0;
+    let undoSnapshot = null;
+    let undoTimer = null;
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getYesterdayKey() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getCurrentTasks() {
+      return state.profiles[state.activeProfile] || [];
+    }
+
+    function getCurrentCompleted() {
+      if (!state.completedByProfile[state.activeProfile]) {
+        state.completedByProfile[state.activeProfile] = [];
+      }
+      return state.completedByProfile[state.activeProfile];
+    }
+
+    function loadState() {
+      const raw =
+        localStorage.getItem("pika_day_v1") ||
+        localStorage.getItem("pika_routine_cozy_v2") ||
+        localStorage.getItem("pika_routine_cozy_v1");
+
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (p.profiles && p.profiles.regular) {
+            state.profiles = p.profiles;
+            state.activeProfile = p.activeProfile || "regular";
+          } else if (Array.isArray(p.tasks) && p.tasks.length) {
+            state.profiles.regular = p.tasks.map(t => ({ endTime: "", ...t }));
+          }
+          state.waterGoal = p.waterGoal || 8;
+          state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
+          state.streakCount = p.streakCount || 0;
+          state.lastStreakDate = p.lastStreakDate || "";
+
+          if (state.lastStreakDate && state.lastStreakDate !== getTodayKey() && state.lastStreakDate !== getYesterdayKey()) {
+            state.streakCount = 0;
+          }
+
+          if (p.dateKey === getTodayKey()) {
+            state.completedByProfile = p.completedByProfile || { regular: p.completedIds || [], sunday: [] };
+            state.waterCount = p.waterCount || 0;
+            state.activeSnooze = p.activeSnooze || null;
+            state.triggeredLog = p.triggeredLog || {};
+          } else {
+            Object.keys(state.profiles).forEach(k => {
+              state.profiles[k].forEach(t => t.shiftMins = 0);
+            });
+            state.completedByProfile = { regular: [], sunday: [] };
+            state.waterCount = 0;
+            state.activeSnooze = null;
+            state.triggeredLog = {};
+          }
+        } catch (e) {}
+      }
+      state.dateKey = getTodayKey();
+      document.getElementById("waterGoalInput").value = state.waterGoal;
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem("pika_day_v1", JSON.stringify(state));
+    }
+
+    function recordStreakToday() {
+      const today = getTodayKey();
+      if (state.lastStreakDate === today) return;
+      if (state.lastStreakDate === getYesterdayKey()) {
+        state.streakCount += 1;
+      } else {
+        state.streakCount = 1;
+      }
+      state.lastStreakDate = today;
+      updateDrawerUI();
+    }
+
+    /* Drawer & Navigation */
+    function openDrawer() {
+      updateDrawerUI();
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function updateDrawerUI() {
+      document.getElementById("streakBadge").textContent = `🔥 Streak: ${state.streakCount} ${state.streakCount === 1 ? "Day" : "Days"}`;
+      document.getElementById("profRegularBtn").classList.toggle("active", state.activeProfile === "regular");
+      document.getElementById("profSundayBtn").classList.toggle("active", state.activeProfile === "sunday");
+    }
+
+    function switchProfile(prof) {
+      state.activeProfile = prof;
+      saveState();
+      updateDrawerUI();
+      if (currentPage === "home") {
+        document.getElementById("headerTitle").textContent = prof === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡";
+      }
+      renderHome();
+      closeDrawer();
+    }
+
+    function switchPage(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById(`page-${pageId}`).classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.page === pageId);
+      });
+
+      const titles = {
+        home: state.activeProfile === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡",
+        alerts: "Alarm & Sound 🔔",
+        controls: "Controls & Backup ⚙️"
+      };
+      document.getElementById("headerTitle").textContent = titles[pageId] || "PikaDay";
+      document.getElementById("headerAddBtn").style.display = pageId === "home" ? "inline-block" : "none";
+
+      if (pageId === "alerts") updateVoiceDiag();
+      closeDrawer();
+    }
+
+    /* Time Helpers */
+    function toMins(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function fromMins(total) {
+      const m = ((total % 1440) + 1440) % 1440;
+      return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    }
+
+    function format12(hhmm) {
+      if (!hhmm) return "";
+      const [h24, m] = hhmm.split(":").map(Number);
+      const ampm = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 || 12;
+      return `${String(h12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function getEffTime(task) {
+      return fromMins(toMins(task.baseTime) + (task.shiftMins || 0));
+    }
+
+    function getEffEndTime(task) {
+      if (!task.endTime) return "";
+      return fromMins(toMins(task.endTime) + (task.shiftMins || 0));
+    }
+
+    function getSortedTasks() {
+      return [...getCurrentTasks()].sort((a, b) => toMins(getEffTime(a)) - toMins(getEffTime(b)));
+    }
+
+    /* Audio & Voice */
+    function updateVoiceDiag() {
+      const el = document.getElementById("voiceDiagText");
+      if (!el) return;
+      if (!("speechSynthesis" in window)) {
+        el.textContent = "⚠️ Is preview browser me voice TTS available nahi hai — Chrome me bol kar batayega.";
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        const hi = voices.find(v => v.lang.toLowerCase().includes("hi") || v.lang.toLowerCase().includes("in"));
+        el.textContent = hi
+          ? `✅ Voice Ready: ${hi.name} (${hi.lang})`
+          : `✅ Voice Ready: ${voices[0].name}`;
+      } else {
+        el.textContent = "ℹ️ Is in-app preview me voice muted ho sakti hai (Chrome me bolega, chime yahan bhi bajegi).";
+      }
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = updateVoiceDiag;
+    }
+
+    function unlockAudio(playTest = false) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.getVoices();
+        }
+        audioReady = true;
+        updateVoiceDiag();
+        if (playTest) {
+          playChime();
+          setTimeout(() => speak("Pika Boy, PikaDay ka sound aur voice alert bilkul ready hai!"), 700);
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener("pointerdown", () => {
+      if (!audioReady) unlockAudio(false);
+    }, { once: true });
+
+    function playChime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.value = freq;
+          osc2.frequency.value = freq * 2;
+
+          const t = audioCtx.currentTime + i * 0.16;
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.42, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc1.start(t);
+          osc2.start(t);
+          osc1.stop(t + 0.55);
+          osc2.stop(t + 0.55);
+        });
+      } catch (e) {}
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length > 0) {
+          const preferred =
+            voices.find(v => v.lang.toLowerCase() === "hi-in") ||
+            voices.find(v => v.lang.toLowerCase().startsWith("hi")) ||
+            voices.find(v => v.lang.toLowerCase() === "en-in") ||
+            voices[0];
+          u.voice = preferred;
+          u.lang = preferred.lang;
+        } else {
+          u.lang = "hi-IN";
+        }
+        u.volume = 1;
+        u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    /* Alarm Overlay */
+    function openAlarm(task, timeStr) {
+      activeAlarmTask = task;
+      document.getElementById("alarmEmoji").textContent = ICONS[task.category] || "⏰";
+      const endStr = task.endTime ? ` – ${format12(getEffEndTime(task))}` : "";
+      document.getElementById("alarmTime").textContent = format12(timeStr) + endStr;
+      document.getElementById("alarmTitle").textContent = task.title;
+      const line = task.voice || `Pika Boy, ab ${task.title} ka time ho gaya hai.`;
+      document.getElementById("alarmVoice").textContent = line;
+      document.getElementById("alarmOverlay").classList.remove("hidden");
+
+      if (navigator.vibrate) navigator.vibrate([350, 180, 350, 180, 500]);
+      playChime();
+      setTimeout(() => speak(line), 700);
+
+      clearInterval(alarmLoop);
+      alarmLoop = setInterval(() => {
+        playChime();
+        setTimeout(() => speak(line), 750);
+        if (navigator.vibrate) navigator.vibrate([350, 180, 350]);
+      }, 6500);
+    }
+
+    function stopAlarm() {
+      clearInterval(alarmLoop);
+      alarmLoop = null;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (navigator.vibrate) navigator.vibrate(0);
+      document.getElementById("alarmOverlay").classList.add("hidden");
+    }
+
+    function completeActiveAlarm() {
+      if (activeAlarmTask) {
+        const comp = getCurrentCompleted();
+        if (!comp.includes(activeAlarmTask.id)) {
+          comp.push(activeAlarmTask.id);
+          recordStreakToday();
+        }
+        if (activeAlarmTask.category === "water") {
+          state.waterCount += 1;
+        }
+        if (state.activeSnooze && state.activeSnooze.taskId === activeAlarmTask.id) {
+          state.activeSnooze = null;
+        }
+      }
+      activeAlarmTask = null;
+      stopAlarm();
+      saveState();
+      renderHome();
+    }
+
+    function snoozeAlarm(mins) {
+      if (!activeAlarmTask) return;
+      const mode = document.getElementById("snoozeMode").value;
+      const tasks = getCurrentTasks();
+      const found = tasks.find(t => t.id === activeAlarmTask.id);
+
+      if (mode === "cascade" && found) {
+        const curEff = toMins(getEffTime(found));
+        tasks.forEach(t => {
+          if (toMins(getEffTime(t)) >= curEff) {
+            t.shiftMins = (t.shiftMins || 0) + mins;
+          }
+        });
+      }
+
+      state.activeSnooze = {
+        taskId: activeAlarmTask.id,
+        title: activeAlarmTask.title,
+        category: activeAlarmTask.category,
+        voice: activeAlarmTask.voice,
+        endTime: activeAlarmTask.endTime || "",
+        targetTimestamp: Date.now() + mins * 60 * 1000
+      };
+
+      activeAlarmTask = null;
+      stopAlarm();
+      saveState();
+      renderHome();
+    }
+
+    function cancelSnooze() {
+      state.activeSnooze = null;
+      saveState();
+      renderHome();
+    }
+
+    function triggerTestAlarm() {
+      unlockAudio(false);
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      openAlarm({
+        id: "test_alert",
+        title: "Test Alert — Paani & Break",
+        category: "water",
+        voice: "Pika Boy, yeh PikaDay test alert hai. Busy ho to plus 5 ya plus 10 minute daba sakte ho."
+      }, hhmm);
+    }
+
+    /* Wake Lock */
+    async function toggleWakeLock() {
+      const btn = document.getElementById("wakeLockBtn");
+      if (!("wakeLock" in navigator)) {
+        alert("Browser me Wake Lock support nahi hai.");
+        return;
+      }
+      if (wakeLock) {
+        await wakeLock.release();
+        wakeLock = null;
+        btn.textContent = "Screen Active: OFF";
+      } else {
+        try {
+          wakeLock = await navigator.wakeLock.request("screen");
+          btn.textContent = "☀️ Screen Active: ON";
+          wakeLock.addEventListener("release", () => {
+            wakeLock = null;
+            btn.textContent = "Screen Active: OFF";
+          });
+        } catch (e) {}
+      }
+    }
+
+    /* Clock & Auto-Trigger Loop */
+    function tick() {
+      const now = new Date();
+      if (getTodayKey() !== state.dateKey) {
+        loadState();
+        renderHome();
+      }
+
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      document.getElementById("miniClock").textContent = format12(hhmm);
+      document.getElementById("miniDate").textContent = now.toLocaleDateString("en-IN", {
+        weekday: "short", day: "numeric", month: "short"
+      });
+
+      // Check Snooze
+      if (state.activeSnooze) {
+        const left = state.activeSnooze.targetTimestamp - Date.now();
+        if (left <= 0) {
+          const item = { ...state.activeSnooze };
+          state.activeSnooze = null;
+          saveState();
+          openAlarm(item, hhmm);
+        } else {
+          const sec = Math.ceil(left / 1000);
+          document.getElementById("snoozePill").classList.remove("hidden");
+          document.getElementById("snoozeText").textContent =
+            `⏳ ${state.activeSnooze.title} — ${Math.floor(sec / 60)}m ${sec % 60}s baad`;
+        }
+      } else {
+        document.getElementById("snoozePill").classList.add("hidden");
+      }
+
+      // Check Scheduled Tasks
+      const sorted = getSortedTasks();
+      for (const t of sorted) {
+        if (!t.enabled) continue;
+        const eff = getEffTime(t);
+        const key = `${state.activeProfile}_${t.id}_${eff}`;
+        if (eff === hhmm && !state.triggeredLog[key]) {
+          state.triggeredLog[key] = true;
+          saveState();
+          openAlarm(t, eff);
+          break;
+        }
+      }
+
+      highlightCurrentSlot(sorted, now.getHours() * 60 + now.getMinutes());
+    }
+
+    function highlightCurrentSlot(sorted, nowMins) {
+      const enabled = sorted.filter(t => t.enabled);
+      let currentId = null;
+      for (const t of enabled) {
+        if (toMins(getEffTime(t)) <= nowMins) currentId = t.id;
+      }
+      if (!currentId && enabled.length) currentId = enabled[enabled.length - 1].id;
+
+      document.querySelectorAll(".planner-row").forEach(row => {
+        const isCurrent = row.dataset.id === currentId;
+        row.classList.toggle("is-now", isCurrent);
+        const dot = row.querySelector(".now-dot");
+        if (dot) dot.style.display = isCurrent ? "inline-block" : "none";
+      });
+    }
+
+    /* Swipe-Right-to-Delete Attachment */
+    function attachSwipeRight(wrapper, row, bg, taskId) {
+      let startX = 0;
+      let startY = 0;
+      let currentDx = 0;
+      let tracking = false;
+      let horizontalLocked = false;
+
+      row.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentDx = 0;
+        tracking = true;
+        horizontalLocked = false;
+        row.style.transition = "none";
+      }, { passive: true });
+
+      row.addEventListener("touchmove", (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!horizontalLocked) {
+          if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+            tracking = false;
+            return;
+          }
+          if (dx > 10 && Math.abs(dx) > Math.abs(dy)) {
+            horizontalLocked = true;
+          } else {
+            return;
+          }
+        }
+
+        if (horizontalLocked) {
+          e.preventDefault();
+          currentDx = Math.max(0, Math.min(dx, 200));
+          row.style.transform = `translateX(${currentDx}px)`;
+          bg.style.opacity = String(Math.min(1, currentDx / 75));
+        }
+      }, { passive: false });
+
+      row.addEventListener("touchend", () => {
+        if (!tracking && !horizontalLocked) return;
+        tracking = false;
+        row.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+
+        if (horizontalLocked) {
+          lastSwipedAt = Date.now();
+          if (currentDx > 95) {
+            row.style.transform = "translateX(108%)";
+            setTimeout(() => removeSlotBySwipe(taskId), 190);
+            return;
+          }
+        }
+
+        row.style.transform = "translateX(0px)";
+        bg.style.opacity = "0";
+      });
+    }
+
+    function removeSlotBySwipe(id) {
+      const profile = state.activeProfile;
+      const list = state.profiles[profile];
+      const idx = list.findIndex(t => t.id === id);
+      if (idx === -1) return;
+
+      const removedTask = list[idx];
+      const wasCompleted = getCurrentCompleted().includes(id);
+
+      undoSnapshot = {
+        profile,
+        index: idx,
+        task: removedTask,
+        wasCompleted
+      };
+
+      state.profiles[profile].splice(idx, 1);
+      state.completedByProfile[profile] = getCurrentCompleted().filter(cid => cid !== id);
+      if (state.activeSnooze && state.activeSnooze.taskId === id) {
+        state.activeSnooze = null;
+      }
+
+      saveState();
+      renderHome();
+      showUndoToast();
+    }
+
+    function showUndoToast() {
+      const toast = document.getElementById("undoToast");
+      toast.classList.remove("hidden");
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+        undoSnapshot = null;
+      }, 3400);
+    }
+
+    function undoDelete() {
+      if (!undoSnapshot) return;
+      const { profile, index, task, wasCompleted } = undoSnapshot;
+      const list = state.profiles[profile];
+      list.splice(Math.min(index, list.length), 0, task);
+      if (wasCompleted) {
+        if (!state.completedByProfile[profile]) state.completedByProfile[profile] = [];
+        if (!state.completedByProfile[profile].includes(task.id)) {
+          state.completedByProfile[profile].push(task.id);
+        }
+      }
+      undoSnapshot = null;
+      clearTimeout(undoTimer);
+      document.getElementById("undoToast").classList.add("hidden");
+      saveState();
+      renderHome();
+    }
+
+    /* Render Home */
+    function renderHome() {
+      document.getElementById("miniWater").textContent = `${state.waterCount} / ${state.waterGoal}`;
+      document.getElementById("stickyNoteText").textContent = `${state.stickyNote} ✎`;
+      document.getElementById("headerTitle").textContent =
+        state.activeProfile === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡";
+
+      const list = document.getElementById("timetableList");
+      list.innerHTML = "";
+      const completed = getCurrentCompleted();
+
+      getSortedTasks().forEach(task => {
+        const eff = getEffTime(task);
+        const effEnd = getEffEndTime(task);
+        const done = completed.includes(task.id);
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "swipe-wrapper";
+
+        const bg = document.createElement("div");
+        bg.className = "swipe-delete-bg";
+        bg.innerHTML = "🗑️ Delete";
+
+        const row = document.createElement("div");
+        row.className = `planner-row ${done ? "is-done" : ""} ${!task.enabled ? "is-off" : ""}`;
+        row.dataset.id = task.id;
+
+        const timeHtml = effEnd
+          ? `<div>${format12(eff)}</div><div class="time-end">– ${format12(effEnd)}</div>`
+          : `<div>${format12(eff)}</div>`;
+
+        const shiftHtml = task.shiftMins ? `<span class="shift-tag">+${task.shiftMins}m</span>` : "";
+
+        row.innerHTML = `
+          <div class="time-col">
+            <div class="time-pill">${timeHtml}</div>
+            ${shiftHtml}
+          </div>
+          <div class="activity-col">
+            <div class="activity-main">
+              <span class="activity-title">${escapeHtml(task.title)}</span>
+              <span class="activity-icon">${ICONS[task.category] || "🌸"}</span>
+              <span class="sparkle-mark">✦</span>
+              <span class="now-dot" style="display:none;">Now</span>
+            </div>
+            <button class="check-circle ${done ? "checked" : ""}" aria-label="Mark done">✓</button>
+          </div>
+        `;
+
+        row.querySelector(".time-col").addEventListener("click", () => {
+          if (Date.now() - lastSwipedAt < 300) return;
+          openModal(task.id);
+        });
+
+        row.querySelector(".activity-main").addEventListener("click", () => {
+          if (Date.now() - lastSwipedAt < 300) return;
+          openModal(task.id);
+        });
+
+        row.querySelector(".check-circle").addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (Date.now() - lastSwipedAt < 300) return;
+          toggleDone(task.id);
+        });
+
+        attachSwipeRight(wrapper, row, bg, task.id);
+
+        wrapper.appendChild(bg);
+        wrapper.appendChild(row);
+        list.appendChild(wrapper);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function addWater() {
+      state.waterCount += 1;
+      recordStreakToday();
+      saveState();
+      renderHome();
+    }
+
+    function toggleDone(id) {
+      const comp = getCurrentCompleted();
+      const idx = comp.indexOf(id);
+      if (idx > -1) {
+        comp.splice(idx, 1);
+      } else {
+        comp.push(id);
+        recordStreakToday();
+      }
+      saveState();
+      renderHome();
+    }
+
+    /* Sticky Note Inline Edit */
+    function openNoteEditor() {
+      document.getElementById("stickyNoteText").style.display = "none";
+      const bar = document.getElementById("noteEditBar");
+      bar.classList.remove("hidden");
+      const inp = document.getElementById("stickyNoteInput");
+      inp.value = state.stickyNote;
+      inp.focus();
+    }
+
+    function saveStickyNote() {
+      const val = document.getElementById("stickyNoteInput").value.trim();
+      state.stickyNote = val || "Consistency today, success tomorrow ♡";
+      saveState();
+      document.getElementById("noteEditBar").classList.add("hidden");
+      document.getElementById("stickyNoteText").style.display = "inline-block";
+      renderHome();
+    }
+
+    /* Backup & Restore */
+    function exportBackup() {
+      const payload = JSON.stringify({
+        profiles: state.profiles,
+        waterGoal: state.waterGoal,
+        stickyNote: state.stickyNote,
+        streakCount: state.streakCount
+      });
+      const box = document.getElementById("backupBox");
+      box.value = payload;
+      box.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(() => {});
+      }
+      alert("Backup code neeche box me aa gaya hai aur copy ho gaya hai!");
+    }
+
+    function importBackup() {
+      const raw = document.getElementById("backupBox").value.trim();
+      if (!raw) {
+        alert("Pehle backup code box me paste karo.");
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.profiles || !parsed.profiles.regular) {
+          throw new Error("Invalid format");
+        }
+        state.profiles = parsed.profiles;
+        if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
+        if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
+        if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
+        saveState();
+        renderHome();
+        switchPage("home");
+      } catch (e) {
+        alert("Backup code sahi nahi hai, please pura code paste karein.");
+      }
+    }
+
+    /* Secondary Page Actions */
+    function saveWaterGoal() {
+      const val = parseInt(document.getElementById("waterGoalInput").value, 10);
+      if (val >= 1 && val <= 30) {
+        state.waterGoal = val;
+        saveState();
+        renderHome();
+        switchPage("home");
+      }
+    }
+
+    function resetAllShifts() {
+      getCurrentTasks().forEach(t => t.shiftMins = 0);
+      state.triggeredLog = {};
+      saveState();
+      renderHome();
+      switchPage("home");
+    }
+
+    function resetTodayProgress() {
+      state.completedByProfile[state.activeProfile] = [];
+      state.waterCount = 0;
+      state.triggeredLog = {};
+      saveState();
+      renderHome();
+      switchPage("home");
+    }
+
+    function resetDefaultRoutine() {
+      state.profiles.regular = JSON.parse(JSON.stringify(DEFAULT_REGULAR));
+      state.profiles.sunday = JSON.parse(JSON.stringify(DEFAULT_SUNDAY));
+      state.completedByProfile = { regular: [], sunday: [] };
+      state.triggeredLog = {};
+      state.activeSnooze = null;
+      saveState();
+      renderHome();
+      switchPage("home");
+    }
+
+    /* Edit / Add Modal */
+    function openModal(id = null) {
+      const delBtn = document.getElementById("btnDelete");
+      const tasks = getCurrentTasks();
+      if (id) {
+        const t = tasks.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById("modalHeading").textContent = "Slot Edit Karein ✎";
+        document.getElementById("editId").value = t.id;
+        document.getElementById("inpTime").value = t.baseTime;
+        document.getElementById("inpEndTime").value = t.endTime || "";
+        document.getElementById("inpTitle").value = t.title;
+        document.getElementById("inpCategory").value = t.category;
+        document.getElementById("inpVoice").value = t.voice || "";
+        document.getElementById("inpEnabled").checked = t.enabled;
+        delBtn.style.display = "block";
+      } else {
+        document.getElementById("modalHeading").textContent = "Naya Slot Add Karein ✦";
+        document.getElementById("editId").value = "";
+        document.getElementById("inpTime").value = "17:00";
+        document.getElementById("inpEndTime").value = "";
+        document.getElementById("inpTitle").value = "";
+        document.getElementById("inpCategory").value = "study";
+        document.getElementById("inpVoice").value = "";
+        document.getElementById("inpEnabled").checked = true;
+        delBtn.style.display = "none";
+      }
+      document.getElementById("slotModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("slotModal").classList.add("hidden");
+    }
+
+    function handleModalBackdrop(e) {
+      if (e.target.id === "slotModal") closeModal();
+    }
+
+    function saveSlot() {
+      const id = document.getElementById("editId").value;
+      const baseTime = document.getElementById("inpTime").value;
+      const endTime = document.getElementById("inpEndTime").value;
+      const title = document.getElementById("inpTitle").value.trim();
+      const category = document.getElementById("inpCategory").value;
+      const voice = document.getElementById("inpVoice").value.trim();
+      const enabled = document.getElementById("inpEnabled").checked;
+
+      if (!baseTime || !title) return;
+
+      const tasks = getCurrentTasks();
+      if (id) {
+        const t = tasks.find(x => x.id === id);
+        if (t) {
+          t.baseTime = baseTime;
+          t.endTime = endTime || "";
+          t.shiftMins = 0;
+          t.title = title;
+          t.category = category;
+          t.voice = voice || `Pika Boy, ab ${title} ka time ho gaya hai.`;
+          t.enabled = enabled;
+        }
+      } else {
+        tasks.push({
+          id: "s_" + Date.now(),
+          baseTime,
+          endTime: endTime || "",
+          shiftMins: 0,
+          title,
+          category,
+          voice: voice || `Pika Boy, ab ${title} ka time ho gaya hai.`,
+          enabled
+        });
+      }
+
+      saveState();
+      closeModal();
+      renderHome();
+    }
+
+    function deleteSlot() {
+      const id = document.getElementById("editId").value;
+      if (!id) return;
+      state.profiles[state.activeProfile] = getCurrentTasks().filter(t => t.id !== id);
+      state.completedByProfile[state.activeProfile] = getCurrentCompleted().filter(cid => cid !== id);
+      saveState();
+      closeModal();
+      renderHome();
+    }
+
+    /* Register Service Worker */
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    /* Init */
+    loadState();
+    renderHome();
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
