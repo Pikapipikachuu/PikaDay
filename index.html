@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="PikaDay" />
   <title>PikaDay — Cozy Planner</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -718,6 +718,12 @@
       border-radius: 11px;
     }
 
+    .perm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .cozy-btn {
       width: 100%;
       padding: 12px;
@@ -726,7 +732,7 @@
       background: var(--sage);
       color: #fff;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1128,6 +1134,15 @@
 
     <!-- PAGE 2: ALARM & SOUND -->
     <section class="page" id="page-alerts">
+      <div class="setting-card" id="nativePermCard" style="display:none;">
+        <h3>📱 Auto-Open Screen Permissions</h3>
+        <p>Phone lock hone ya doosre app ke upar apne aap khulne ke liye yeh dono permissions ON rakho:</p>
+        <div class="perm-grid">
+          <button class="cozy-btn soft" id="btnOverlayPerm" onclick="openOverlayPerm()">Appear on Top</button>
+          <button class="cozy-btn soft" id="btnAlarmPerm" onclick="openAlarmPerm()">Exact Alarm</button>
+        </div>
+      </div>
+
       <div class="setting-card">
         <h3>🔔 Full-Screen Alert Test</h3>
         <p>Media Volume full rakh kar check karo ki chime sound, voice aur +5 / +10 min snooze kaisa chalta hai.</p>
@@ -1415,6 +1430,110 @@
 
     function saveState() {
       localStorage.setItem("pika_day_v1", JSON.stringify(state));
+      syncNativeAlarms();
+    }
+
+    /* Native Android Alarm Sync (For APK Auto-Open) */
+    function syncNativeAlarms() {
+      if (!window.PikaNative || typeof window.PikaNative.syncAlarms !== "function") return;
+      try {
+        const now = Date.now();
+        const alarms = [];
+        const tasks = getCurrentTasks();
+
+        tasks.forEach((t, idx) => {
+          if (!t.enabled) return;
+          const eff = getEffTime(t);
+          const [hh, mm] = eff.split(":").map(Number);
+          const target = new Date();
+          target.setHours(hh, mm, 0, 0);
+
+          if (target.getTime() <= now + 1500) {
+            target.setDate(target.getDate() + 1);
+          }
+
+          alarms.push({
+            reqCode: 1000 + idx,
+            triggerAtMillis: target.getTime(),
+            title: t.title,
+            taskJson: JSON.stringify({
+              id: t.id,
+              title: t.title,
+              category: t.category,
+              voice: t.voice,
+              endTime: t.endTime || "",
+              shiftMins: t.shiftMins || 0,
+              baseTime: t.baseTime,
+              effTime: eff
+            })
+          });
+        });
+
+        if (state.activeSnooze && state.activeSnooze.targetTimestamp > now + 1000) {
+          alarms.push({
+            reqCode: 9999,
+            triggerAtMillis: state.activeSnooze.targetTimestamp,
+            title: state.activeSnooze.title,
+            taskJson: JSON.stringify(state.activeSnooze)
+          });
+        }
+
+        window.PikaNative.syncAlarms(JSON.stringify(alarms));
+      } catch (e) {}
+    }
+
+    window.onNativeAlarmTrigger = function (rawJson) {
+      try {
+        const obj = typeof rawJson === "string" ? JSON.parse(rawJson) : rawJson;
+        if (!obj) return;
+        const now = new Date();
+        const nowHHMM = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const eff = obj.effTime || nowHHMM;
+        if (obj.id) {
+          state.triggeredLog[`${state.activeProfile}_${obj.id}_${eff}`] = true;
+          localStorage.setItem("pika_day_v1", JSON.stringify(state));
+        }
+        if (state.activeSnooze && state.activeSnooze.taskId === obj.taskId) {
+          state.activeSnooze = null;
+          localStorage.setItem("pika_day_v1", JSON.stringify(state));
+        }
+        openAlarm(obj, eff);
+      } catch (e) {}
+    };
+
+    function checkPendingNativeAlarm() {
+      if (!window.PikaNative || typeof window.PikaNative.consumePendingAlarm !== "function") return;
+      try {
+        const pending = window.PikaNative.consumePendingAlarm();
+        if (pending && pending.length > 2) {
+          window.onNativeAlarmTrigger(pending);
+        }
+      } catch (e) {}
+    }
+
+    function updateNativePermUI() {
+      const card = document.getElementById("nativePermCard");
+      if (!window.PikaNative || !card) return;
+      card.style.display = "block";
+      try {
+        const status = JSON.parse(window.PikaNative.getPermissionStatus());
+        const b1 = document.getElementById("btnOverlayPerm");
+        const b2 = document.getElementById("btnAlarmPerm");
+        b1.textContent = status.overlay ? "✅ Appear on Top" : "⚠️ Appear on Top";
+        b2.textContent = status.exactAlarm ? "✅ Exact Alarm" : "⚠️ Exact Alarm";
+      } catch (e) {}
+    }
+
+    function openOverlayPerm() {
+      if (window.PikaNative && window.PikaNative.openOverlaySettings) {
+        window.PikaNative.openOverlaySettings();
+      }
+    }
+
+    function openAlarmPerm() {
+      if (window.PikaNative && window.PikaNative.openAlarmSettings) {
+        window.PikaNative.openAlarmSettings();
+      }
     }
 
     function recordStreakToday() {
@@ -1477,7 +1596,10 @@
       document.getElementById("headerTitle").textContent = titles[pageId] || "PikaDay";
       document.getElementById("headerAddBtn").style.display = pageId === "home" ? "inline-block" : "none";
 
-      if (pageId === "alerts") updateVoiceDiag();
+      if (pageId === "alerts") {
+        updateVoiceDiag();
+        updateNativePermUI();
+      }
       closeDrawer();
     }
 
@@ -1513,12 +1635,16 @@
       return [...getCurrentTasks()].sort((a, b) => toMins(getEffTime(a)) - toMins(getEffTime(b)));
     }
 
-    /* Audio & Voice */
+    /* Audio & Voice (Native APK TTS + Browser Web Speech Fallback) */
     function updateVoiceDiag() {
       const el = document.getElementById("voiceDiagText");
       if (!el) return;
+      if (window.PikaNative && typeof window.PikaNative.speak === "function") {
+        el.textContent = "✅ Native Android Voice Engine Active (APK Mode)";
+        return;
+      }
       if (!("speechSynthesis" in window)) {
-        el.textContent = "⚠️ Is preview browser me voice TTS available nahi hai — Chrome me bol kar batayega.";
+        el.textContent = "⚠️ Is preview browser me voice TTS available nahi hai — Chrome aur APK me bolega.";
         return;
       }
       const voices = window.speechSynthesis.getVoices();
@@ -1528,7 +1654,7 @@
           ? `✅ Voice Ready: ${hi.name} (${hi.lang})`
           : `✅ Voice Ready: ${voices[0].name}`;
       } else {
-        el.textContent = "ℹ️ Is in-app preview me voice muted ho sakti hai (Chrome me bolega, chime yahan bhi bajegi).";
+        el.textContent = "ℹ️ In-app preview me voice muted ho sakti hai (Chrome aur APK me 100% bolega).";
       }
     }
 
@@ -1574,7 +1700,7 @@
 
           const t = audioCtx.currentTime + i * 0.16;
           gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(0.42, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.45, t + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
 
           osc1.connect(gain);
@@ -1590,6 +1716,12 @@
     }
 
     function speak(text) {
+      if (window.PikaNative && typeof window.PikaNative.speak === "function") {
+        try {
+          window.PikaNative.speak(text);
+          return;
+        } catch (e) {}
+      }
       if (!("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
@@ -1638,6 +1770,9 @@
     function stopAlarm() {
       clearInterval(alarmLoop);
       alarmLoop = null;
+      if (window.PikaNative && typeof window.PikaNative.stopSpeak === "function") {
+        try { window.PikaNative.stopSpeak(); } catch (e) {}
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (navigator.vibrate) navigator.vibrate(0);
       document.getElementById("alarmOverlay").classList.add("hidden");
@@ -1645,15 +1780,16 @@
 
     function completeActiveAlarm() {
       if (activeAlarmTask) {
+        const targetId = activeAlarmTask.taskId || activeAlarmTask.id;
         const comp = getCurrentCompleted();
-        if (!comp.includes(activeAlarmTask.id)) {
-          comp.push(activeAlarmTask.id);
+        if (targetId && !comp.includes(targetId)) {
+          comp.push(targetId);
           recordStreakToday();
         }
         if (activeAlarmTask.category === "water") {
           state.waterCount += 1;
         }
-        if (state.activeSnooze && state.activeSnooze.taskId === activeAlarmTask.id) {
+        if (state.activeSnooze && state.activeSnooze.taskId === targetId) {
           state.activeSnooze = null;
         }
       }
@@ -1665,9 +1801,10 @@
 
     function snoozeAlarm(mins) {
       if (!activeAlarmTask) return;
+      const targetId = activeAlarmTask.taskId || activeAlarmTask.id;
       const mode = document.getElementById("snoozeMode").value;
       const tasks = getCurrentTasks();
-      const found = tasks.find(t => t.id === activeAlarmTask.id);
+      const found = tasks.find(t => t.id === targetId);
 
       if (mode === "cascade" && found) {
         const curEff = toMins(getEffTime(found));
@@ -1679,7 +1816,8 @@
       }
 
       state.activeSnooze = {
-        taskId: activeAlarmTask.id,
+        id: targetId,
+        taskId: targetId,
         title: activeAlarmTask.title,
         category: activeAlarmTask.category,
         voice: activeAlarmTask.voice,
@@ -2214,6 +2352,10 @@
     /* Init */
     loadState();
     renderHome();
+    checkPendingNativeAlarm();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkPendingNativeAlarm();
+    });
     tick();
     setInterval(tick, 1000);
   </script>
