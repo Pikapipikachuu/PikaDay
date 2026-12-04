@@ -1,0 +1,401 @@
+name: Build PikaDay Auto-Open APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare Web Assets
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js www/
+          [ -f icon-192.png ] && cp icon-192.png www/ || true
+          [ -f icon-512.png ] && cp icon-512.png www/ || true
+
+      - name: Initialize Capacitor Android Project
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init "PikaDay" "com.pikaboy.pikaday" --web-dir=www
+          npx cap add android
+
+      - name: Inject Native Auto-Open Alarm & Hindi TTS
+        run: |
+          PKG_DIR="android/app/src/main/java/com/pikaboy/pikaday"
+          mkdir -p "$PKG_DIR"
+
+          cat << 'EOF' > "$PKG_DIR/AlarmScheduler.java"
+          package com.pikaboy.pikaday;
+
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class AlarmScheduler {
+              private static final String PREFS = "pikaday_native_prefs";
+
+              public static void syncAlarms(Context context, String alarmsJson) {
+                  AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                  if (am == null) return;
+
+                  SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+                  String oldCodes = sp.getString("req_codes", "");
+                  if (!oldCodes.isEmpty()) {
+                      for (String s : oldCodes.split(",")) {
+                          try {
+                              int code = Integer.parseInt(s.trim());
+                              Intent cancelIntent = new Intent(context, AlarmReceiver.class);
+                              PendingIntent cancelPi = PendingIntent.getBroadcast(
+                                  context, code, cancelIntent,
+                                  PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
+                              );
+                              if (cancelPi != null) {
+                                  am.cancel(cancelPi);
+                                  cancelPi.cancel();
+                              }
+                          } catch (Exception ignored) {}
+                      }
+                  }
+
+                  StringBuilder newCodes = new StringBuilder();
+                  try {
+                      JSONArray arr = new JSONArray(alarmsJson);
+                      for (int i = 0; i < arr.length(); i++) {
+                          JSONObject obj = arr.getJSONObject(i);
+                          int reqCode = obj.getInt("reqCode");
+                          long triggerAt = obj.getLong("triggerAtMillis");
+                          String title = obj.optString("title", "PikaDay Alert");
+                          String taskJson = obj.optString("taskJson", "{}");
+
+                          if (triggerAt <= System.currentTimeMillis()) continue;
+
+                          Intent intent = new Intent(context, AlarmReceiver.class);
+                          intent.putExtra("task_json", taskJson);
+                          intent.putExtra("task_title", title);
+                          intent.putExtra("req_code", reqCode);
+
+                          PendingIntent pi = PendingIntent.getBroadcast(
+                              context, reqCode, intent,
+                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                          );
+
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                              PendingIntent showPi = PendingIntent.getActivity(
+                                  context, reqCode, new Intent(context, MainActivity.class),
+                                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                              );
+                              AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(triggerAt, showPi);
+                              am.setAlarmClock(clockInfo, pi);
+                          } else {
+                              am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                          }
+
+                          if (newCodes.length() > 0) newCodes.append(",");
+                          newCodes.append(reqCode);
+                      }
+                  } catch (Exception ignored) {}
+
+                  sp.edit().putString("req_codes", newCodes.toString()).apply();
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$PKG_DIR/AlarmReceiver.java"
+          package com.pikaboy.pikaday;
+
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.os.Build;
+          import android.os.PowerManager;
+          import androidx.core.app.NotificationCompat;
+
+          public class AlarmReceiver extends BroadcastReceiver {
+              private static final String CHANNEL_ID = "pikaday_alarm_channel";
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+                  if (pm != null) {
+                      PowerManager.WakeLock wl = pm.newWakeLock(
+                          PowerManager.PARTIAL_WAKE_LOCK,
+                          "PikaDay:AlarmWakeLock"
+                      );
+                      wl.acquire(15000);
+                  }
+
+                  String taskJson = intent.getStringExtra("task_json");
+                  String title = intent.getStringExtra("task_title");
+                  int reqCode = intent.getIntExtra("req_code", 1001);
+                  if (title == null || title.isEmpty()) title = "PikaDay Routine Alert";
+
+                  Intent launchIntent = new Intent(context, MainActivity.class);
+                  launchIntent.putExtra("alarm_task_json", taskJson);
+                  launchIntent.addFlags(
+                      Intent.FLAG_ACTIVITY_NEW_TASK |
+                      Intent.FLAG_ACTIVITY_SINGLE_TOP |
+                      Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                      Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                  );
+
+                  PendingIntent fullScreenPi = PendingIntent.getActivity(
+                      context, reqCode, launchIntent,
+                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+                  );
+
+                  NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                  if (nm != null) {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                          NotificationChannel ch = new NotificationChannel(
+                              CHANNEL_ID, "PikaDay Alarms", NotificationManager.IMPORTANCE_HIGH
+                          );
+                          ch.setDescription("Auto-open routine alarms");
+                          ch.enableVibration(true);
+                          ch.setBypassDnd(true);
+                          nm.createNotificationChannel(ch);
+                      }
+
+                      NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+                          .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                          .setContentTitle("PikaDay Alert")
+                          .setContentText(title)
+                          .setPriority(NotificationCompat.PRIORITY_MAX)
+                          .setCategory(NotificationCompat.CATEGORY_ALARM)
+                          .setFullScreenIntent(fullScreenPi, true)
+                          .setContentIntent(fullScreenPi)
+                          .setAutoCancel(true);
+
+                      nm.notify(reqCode, builder.build());
+                  }
+
+                  try {
+                      context.startActivity(launchIntent);
+                  } catch (Exception ignored) {}
+              }
+          }
+          EOF
+
+          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          package com.pikaboy.pikaday;
+
+          import android.app.AlarmManager;
+          import android.app.KeyguardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.speech.tts.TextToSpeech;
+          import android.view.WindowManager;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.BridgeActivity;
+          import java.util.Locale;
+
+          public class MainActivity extends BridgeActivity {
+              private TextToSpeech tts;
+              private String pendingAlarmJson = "";
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                      setShowWhenLocked(true);
+                      setTurnScreenOn(true);
+                      KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+                      if (km != null) {
+                          km.requestDismissKeyguard(this, null);
+                      }
+                  }
+                  getWindow().addFlags(
+                      WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                      WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON
+                  );
+
+                  tts = new TextToSpeech(this, status -> {
+                      if (status == TextToSpeech.SUCCESS && tts != null) {
+                          int res = tts.setLanguage(new Locale("hi", "IN"));
+                          if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+                              tts.setLanguage(Locale.US);
+                          }
+                          tts.setSpeechRate(0.95f);
+                      }
+                  });
+
+                  if (this.bridge != null && this.bridge.getWebView() != null) {
+                      this.bridge.getWebView().addJavascriptInterface(new PikaBridge(), "PikaNative");
+                  }
+
+                  handleAlarmIntent(getIntent());
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  handleAlarmIntent(intent);
+              }
+
+              private void handleAlarmIntent(Intent intent) {
+                  if (intent == null) return;
+                  String json = intent.getStringExtra("alarm_task_json");
+                  if (json != null && !json.isEmpty()) {
+                      pendingAlarmJson = json;
+                      intent.removeExtra("alarm_task_json");
+                      if (this.bridge != null && this.bridge.getWebView() != null) {
+                          final String safeJson = json.replace("\\", "\\\\").replace("'", "\\'");
+                          this.bridge.getWebView().post(() ->
+                              this.bridge.getWebView().evaluateJavascript(
+                                  "if(window.onNativeAlarmTrigger){window.onNativeAlarmTrigger('" + safeJson + "');}",
+                                  null
+                              )
+                          );
+                      }
+                  }
+              }
+
+              @Override
+              public void onDestroy() {
+                  if (tts != null) {
+                      tts.stop();
+                      tts.shutdown();
+                  }
+                  super.onDestroy();
+              }
+
+              public class PikaBridge {
+                  @JavascriptInterface
+                  public void syncAlarms(String alarmsJson) {
+                      AlarmScheduler.syncAlarms(MainActivity.this, alarmsJson);
+                  }
+
+                  @JavascriptInterface
+                  public void speak(String text) {
+                      if (tts != null && text != null) {
+                          tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "pikaday_tts");
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void stopSpeak() {
+                      if (tts != null) {
+                          tts.stop();
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public String consumePendingAlarm() {
+                      String temp = pendingAlarmJson;
+                      pendingAlarmJson = "";
+                      return temp;
+                  }
+
+                  @JavascriptInterface
+                  public String getPermissionStatus() {
+                      boolean overlay = true;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          overlay = Settings.canDrawOverlays(MainActivity.this);
+                      }
+                      boolean exactAlarm = true;
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                          AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                          if (am != null) exactAlarm = am.canScheduleExactAlarms();
+                      }
+                      return "{\"overlay\":" + overlay + ",\"exactAlarm\":" + exactAlarm + "}";
+                  }
+
+                  @JavascriptInterface
+                  public void openOverlaySettings() {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          Intent i = new Intent(
+                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:" + getPackageName())
+                          );
+                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(i);
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void openAlarmSettings() {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                          Intent i = new Intent(
+                              Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                              Uri.parse("package:" + getPackageName())
+                          );
+                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(i);
+                      }
+                  }
+              }
+          }
+          EOF
+
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            const perms = `
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+              <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            `;
+            xml = xml.replace("<application", perms + "\n    <application");
+            xml = xml.replace("<activity", "<activity android:showWhenLocked=\"true\" android:turnScreenOn=\"true\" android:launchMode=\"singleTask\"");
+            xml = xml.replace("</application>", "    <receiver android:name=\".AlarmReceiver\" android:enabled=\"true\" android:exported=\"true\" />\n    </application>");
+            fs.writeFileSync(p, xml);
+          '
+
+      - name: Apply Cozy Journal App Icon
+        run: |
+          if [ -f icon-512.png ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp icon-512.png "$dir/ic_launcher.png"
+              cp icon-512.png "$dir/ic_launcher_round.png"
+            done
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload PikaDay APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PikaDay-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
