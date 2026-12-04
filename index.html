@@ -332,11 +332,6 @@
       opacity: 0.56;
     }
 
-    .planner-row.is-off {
-      opacity: 0.45;
-      filter: grayscale(0.4);
-    }
-
     /* Left Column: Pastel Time Pill */
     .time-col {
       padding: 10px 8px;
@@ -2078,7 +2073,7 @@
         bg.innerHTML = "🗑️ Delete";
 
         const row = document.createElement("div");
-        row.className = `planner-row ${done ? "is-done" : ""} ${!task.enabled ? "is-off" : ""}`;
+        row.className = `planner-row ${done ? "is-done" : ""}`;
         row.dataset.id = task.id;
 
         const timeHtml = effEnd
