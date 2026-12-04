@@ -380,7 +380,7 @@ jobs:
             fs.writeFileSync(p, xml);
           '
 
-                  - name: Apply Cozy Journal App Icon
+      - name: Apply Cozy Journal App Icon
         run: |
           if [ -f icon-512.png ]; then
             for dir in android/app/src/main/res/mipmap-*; do
@@ -413,3 +413,15 @@ jobs:
 
             cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload PikaDay APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PikaDay-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
