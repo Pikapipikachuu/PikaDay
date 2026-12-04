@@ -27,7 +27,9 @@ jobs:
       - name: Prepare Web Assets
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js www/
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
           [ -f icon-192.png ] && cp icon-192.png www/ || true
           [ -f icon-512.png ] && cp icon-512.png www/ || true
 
@@ -258,7 +260,7 @@ jobs:
               }
 
               @Override
-              protected void onNewIntent(Intent intent) {
+              public void onNewIntent(Intent intent) {
                   super.onNewIntent(intent);
                   setIntent(intent);
                   handleAlarmIntent(intent);
@@ -373,7 +375,7 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
             `;
             xml = xml.replace("<application", perms + "\n    <application");
-            xml = xml.replace("<activity", "<activity android:showWhenLocked=\"true\" android:turnScreenOn=\"true\" android:launchMode=\"singleTask\"");
+            xml = xml.replace("<activity", "<activity android:showWhenLocked=\"true\" android:turnScreenOn=\"true\"");
             xml = xml.replace("</application>", "    <receiver android:name=\".AlarmReceiver\" android:enabled=\"true\" android:exported=\"true\" />\n    </application>");
             fs.writeFileSync(p, xml);
           '
@@ -399,4 +401,3 @@ jobs:
         with:
           name: PikaDay-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
