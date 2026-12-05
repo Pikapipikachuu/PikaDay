@@ -785,6 +785,14 @@
       font-weight: 600;
     }
 
+    .work-helper-tip {
+      text-align: center;
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 0.96rem;
+      color: #8C7870;
+      margin-top: 12px;
+    }
+
     /* Undo Toast */
     .undo-toast {
       position: fixed;
@@ -1650,6 +1658,9 @@
       </div>
 
       <div class="batch-list" id="dailyWorkList"></div>
+      <div class="work-helper-tip" id="workHelperTip">
+        Example list hai — apna batch/chapter "+ Work" se add karo ya right swipe karke hatao ✦
+      </div>
     </section>
 
     <!-- PAGE 3: ALARM & SOUND -->
@@ -1737,6 +1748,15 @@
         <div class="backup-row">
           <button class="cozy-btn soft" onclick="exportBackup()">📋 Copy Backup</button>
           <button class="cozy-btn" onclick="importBackup()">📥 Restore</button>
+        </div>
+      </div>
+
+      <div class="setting-card">
+        <h3>📝 Daily Work Manage Karein</h3>
+        <p>Apna khud ka Daily Work shuru se add karne ke liye list clear karein, ya default example wapas layein:</p>
+        <div class="backup-row">
+          <button class="cozy-btn blush" onclick="clearAllDailyWork()">🧹 Daily Work Clear</button>
+          <button class="cozy-btn soft" onclick="resetDefaultDailyWork()">↺ Example Wapas Lao</button>
         </div>
       </div>
 
@@ -1878,32 +1898,32 @@
       <input type="hidden" id="editWorkId" />
 
       <div class="field">
-        <label>Batch Name (Purana chuno ya naya likho)</label>
-        <input type="text" id="inpWorkBatch" list="batchSuggestions" placeholder="Jaise: Offline Batch / Yakeen 3.0" />
+        <label>Batch Name (Apna batch likho ya list se chuno)</label>
+        <input type="text" id="inpWorkBatch" list="batchSuggestions" placeholder="Jaise: Yakeen 1.0 / Offline Batch" />
         <datalist id="batchSuggestions"></datalist>
       </div>
 
       <div class="field">
-        <label>Subject (Naya subject likho ya list se chuno)</label>
-        <input type="text" id="inpWorkSubject" list="subjectSuggestions" placeholder="Jaise: Zoology / Botany / OC / Physics" />
+        <label>Subject (Apna subject likho ya list se chuno)</label>
+        <input type="text" id="inpWorkSubject" list="subjectSuggestions" placeholder="Jaise: Zoology / Botany / Physics / PC / OC / IOC" />
         <datalist id="subjectSuggestions">
           <option value="Zoology"></option>
           <option value="Botany"></option>
-          <option value="Organic Chemistry (OC)"></option>
-          <option value="Physical Chemistry"></option>
-          <option value="Inorganic Chemistry"></option>
           <option value="Physics"></option>
+          <option value="Physical Chemistry (PC)"></option>
+          <option value="Organic Chemistry (OC)"></option>
+          <option value="Inorganic Chemistry (IOC)"></option>
         </datalist>
       </div>
 
       <div class="field">
-        <label>Chapter / Kya Karna Hai</label>
-        <input type="text" id="inpWorkTitle" placeholder="Jaise: Current Ch. ke lec lena hai" />
+        <label>Chapter Name / Kya Karna Hai</label>
+        <input type="text" id="inpWorkTitle" placeholder="Jaise: Biomolecules ke lec lena hai" />
       </div>
 
       <div class="field">
         <label>Kitne Lectures Bache Hain (Count)</label>
-        <input type="number" id="inpWorkRemaining" min="0" max="200" value="3" />
+        <input type="number" id="inpWorkRemaining" min="0" max="200" value="4" />
       </div>
 
       <div class="sheet-actions">
@@ -1977,15 +1997,20 @@
       { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", customAudioKey: "", customAudioName: "", enabled: true }
     ];
 
+    /* Clean Example Starter List for Daily Work (Users can customize or clear anytime) */
     const DEFAULT_DAILY_WORK = [
-      { id: "dw1", batch: "Offline Batch", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
-      { id: "dw2", batch: "Offline Batch", subject: "Botany", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
-      { id: "dw3", batch: "Yakeen 3.0", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 1, done: false },
-      { id: "dw4", batch: "Yakeen 3.0", subject: "Organic Chemistry (OC)", title: "Current Ch. ke lec lena hai", remaining: 2, done: false },
-      { id: "dw5", batch: "Arjuna 2.0", subject: "Physics", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
-      { id: "dw6", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "Current Ch. ke lec lena hai", remaining: 0, done: true },
-      { id: "dw7", batch: "Yakeen 1.0", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 0, done: true },
-      { id: "dw8", batch: "Yakeen 1.0", subject: "Botany", title: "Current Ch. ke lec lena hai", remaining: 0, done: true }
+      { id: "dw1", batch: "Yakeen 1.0", subject: "Zoology", title: "Structural Organisation in Animals", remaining: 4, done: false },
+      { id: "dw2", batch: "Yakeen 1.0", subject: "Zoology", title: "Biomolecules", remaining: 2, done: false },
+      { id: "dw3", batch: "Yakeen 1.0", subject: "Botany", title: "Cell: The Unit of Life", remaining: 4, done: false },
+      { id: "dw4", batch: "Yakeen 1.0", subject: "Botany", title: "Cell Cycle and Cell Division", remaining: 2, done: false },
+      { id: "dw5", batch: "Yakeen 1.0", subject: "Physics", title: "Motion in a Straight Line", remaining: 6, done: false },
+      { id: "dw6", batch: "Yakeen 1.0", subject: "Physics", title: "Laws of Motion", remaining: 2, done: false },
+      { id: "dw7", batch: "Yakeen 2.0", subject: "Physical Chemistry (PC)", title: "Solutions", remaining: 4, done: false },
+      { id: "dw8", batch: "Yakeen 2.0", subject: "Physical Chemistry (PC)", title: "Electrochemistry", remaining: 2, done: false },
+      { id: "dw9", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "General Organic Chemistry (GOC)", remaining: 6, done: false },
+      { id: "dw10", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "Hydrocarbons", remaining: 4, done: false },
+      { id: "dw11", batch: "Yakeen 3.0", subject: "Inorganic Chemistry (IOC)", title: "Chemical Bonding", remaining: 4, done: false },
+      { id: "dw12", batch: "Yakeen 3.0", subject: "Inorganic Chemistry (IOC)", title: "Coordination Compounds", remaining: 2, done: false }
     ];
 
     let state = {
@@ -2149,8 +2174,8 @@
       if (t.includes("zoology")) return "Zoology";
       if (t.includes("botany")) return "Botany";
       if (t.includes("organic") || /\boc\b/.test(t)) return "Organic Chemistry (OC)";
-      if (t.includes("physical") || /\bpc\b/.test(t)) return "Physical Chemistry";
-      if (t.includes("inorganic") || /\bioc\b/.test(t)) return "Inorganic Chemistry";
+      if (t.includes("physical") || /\bpc\b/.test(t)) return "Physical Chemistry (PC)";
+      if (t.includes("inorganic") || /\bioc\b/.test(t)) return "Inorganic Chemistry (IOC)";
       if (t.includes("physics")) return "Physics";
       if (t.includes("chem")) return "Chemistry";
       return "General";
@@ -2617,7 +2642,6 @@
       const totalLec = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
       const doneItems = items.filter(it => it.done).length;
 
-      // Group: Batch -> Subject -> Chapters
       const batchMap = {};
       const batchOrder = [];
 
@@ -2646,12 +2670,15 @@
       updateDrawerUI();
 
       const listEl = document.getElementById("dailyWorkList");
+      const tipEl = document.getElementById("workHelperTip");
       listEl.innerHTML = "";
 
       if (!items.length) {
+        if (tipEl) tipEl.style.display = "none";
         listEl.innerHTML = `<div class="empty-work-box">Abhi koi Daily Work nahi hai 🌿<br/>Upar <b>+ Work</b> dabakar apna batch, subject aur chapter add karo!</div>`;
         return;
       }
+      if (tipEl) tipEl.style.display = "block";
 
       batchOrder.forEach(batchName => {
         const bGroup = batchMap[batchName];
@@ -2863,7 +2890,7 @@
       document.getElementById("inpEndTime").value = fromMins(nextMins + 90);
       document.getElementById("inpTitle").value = `${sub} (${item.batch}): ${item.title}`;
       document.getElementById("inpCategory").value = "study";
-      document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} me ${sub} ka ${item.title} karne ka time ho gaya hai.`;
+      document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} me ${sub} ka ${item.title} padhne ka time ho gaya hai.`;
     }
 
     function openWorkModal(id = null, presetBatch = "", presetSubject = "") {
@@ -2885,10 +2912,10 @@
       } else {
         document.getElementById("workModalHeading").textContent = "Naya Work Add Karein 📝";
         document.getElementById("editWorkId").value = "";
-        document.getElementById("inpWorkBatch").value = presetBatch || (uniqueBatches[0] || "Offline Batch");
+        document.getElementById("inpWorkBatch").value = presetBatch || (uniqueBatches[0] || "");
         document.getElementById("inpWorkSubject").value = presetSubject || "";
-        document.getElementById("inpWorkTitle").value = "Current Ch. ke lec lena hai";
-        document.getElementById("inpWorkRemaining").value = 3;
+        document.getElementById("inpWorkTitle").value = "";
+        document.getElementById("inpWorkRemaining").value = 4;
         delBtn.style.display = "none";
       }
       document.getElementById("workModal").classList.remove("hidden");
@@ -2904,7 +2931,7 @@
 
     function saveWorkItem() {
       const id = document.getElementById("editWorkId").value;
-      const batch = document.getElementById("inpWorkBatch").value.trim() || "General";
+      const batch = document.getElementById("inpWorkBatch").value.trim() || "My Batch";
       const subject = document.getElementById("inpWorkSubject").value.trim() || "General";
       const title = document.getElementById("inpWorkTitle").value.trim();
       const remaining = Math.max(0, parseInt(document.getElementById("inpWorkRemaining").value, 10) || 0);
@@ -2944,6 +2971,20 @@
       saveState();
       closeWorkModal();
       renderDailyWork();
+    }
+
+    function clearAllDailyWork() {
+      state.dailyWork = [];
+      saveState();
+      renderDailyWork();
+      switchPage("dailywork");
+    }
+
+    function resetDefaultDailyWork() {
+      state.dailyWork = JSON.parse(JSON.stringify(DEFAULT_DAILY_WORK));
+      saveState();
+      renderDailyWork();
+      switchPage("dailywork");
     }
 
     /* ================= TIME HELPERS ================= */
