@@ -742,6 +742,53 @@
       color: #B85C5C;
     }
 
+    .select-box {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .slider-group {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .slider-group.hidden {
+      display: none;
+    }
+
+    .slider-row {
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--sage);
+    }
+
     .goal-row {
       display: flex;
       gap: 8px;
@@ -1130,25 +1177,68 @@
     <!-- PAGE 2: ALARM & SOUND -->
     <section class="page" id="page-alerts">
       <div class="setting-card" id="nativePermCard" style="display:none;">
-        <h3>📱 Auto-Open Screen Permissions</h3>
-        <p>Phone lock hone ya doosre app ke upar apne aap khulne ke liye yeh dono permissions ON rakho:</p>
-        <div class="perm-grid">
+        <h3>📱 Auto-Open & Lock Screen Permissions</h3>
+        <p>Phone band (locked) hone ya koi aur app chalate waqt apne aap open hone ke liye teeno ON rakho:</p>
+        <div class="perm-grid" style="margin-bottom:8px;">
           <button class="cozy-btn soft" id="btnOverlayPerm" onclick="openOverlayPerm()">Appear on Top</button>
           <button class="cozy-btn soft" id="btnAlarmPerm" onclick="openAlarmPerm()">Exact Alarm</button>
         </div>
+        <button class="cozy-btn soft" id="btnNotifPerm" onclick="requestNotifPerm()">🔔 Allow Lock-Screen Alerts</button>
+      </div>
+
+      <!-- VOICE SELECTOR -->
+      <div class="setting-card">
+        <h3>🗣️ Bolne Wali Aavaz (Voice Style)</h3>
+        <p>Chuno ki phone kis aavaz me bol kar yaad dilaye:</p>
+        <select class="select-box" id="voicePresetSelect" onchange="onVoicePresetChange()">
+          <option value="sweet_girl">🌸 Pyari Sweet Ladki (Sweet Girl)</option>
+          <option value="little_girl">👧 Chhoti Bachchi (Cute Kid Girl)</option>
+          <option value="little_boy">👦 Chhota Bachcha (Cute Kid Boy)</option>
+          <option value="soft_didi">🌿 Soft & Calm Voice</option>
+          <option value="normal_boy">🧑 Normal Clear Voice</option>
+          <option value="custom">🎛️ Custom (Apne Hisab Se Set Karein)</option>
+        </select>
+
+        <div class="slider-group hidden" id="customVoiceBox">
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>Aavaz Patli / Bhari (Pitch)</span>
+              <span id="pitchValText">1.30</span>
+            </div>
+            <input type="range" id="pitchSlider" min="0.6" max="1.8" step="0.05" value="1.30" oninput="onCustomSliderChange()" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span>Bolne Ki Speed</span>
+              <span id="speedValText">0.96x</span>
+            </div>
+            <input type="range" id="speedSlider" min="0.7" max="1.4" step="0.04" value="0.96" oninput="onCustomSliderChange()" />
+          </div>
+        </div>
+
+        <button class="cozy-btn soft" onclick="previewVoiceOnly()">▶️ Aavaz Sun Kar Dekhein</button>
+      </div>
+
+      <!-- TUNE SELECTOR -->
+      <div class="setting-card">
+        <h3>🎵 Alarm Tune (Ringtone)</h3>
+        <p>Bolne se pehle kaunsi tune baje:</p>
+        <select class="select-box" id="tunePresetSelect" onchange="onTuneChange()">
+          <option value="chime">✨ Cozy Morning Chime</option>
+          <option value="musicbox">🎶 Cute Music Box</option>
+          <option value="bell">🔔 Soft Temple / Meditation Bell</option>
+          <option value="birdie">🐦 Sweet Morning Birdie</option>
+          <option value="classic">⏰ Gentle Wake-Up Beep</option>
+          <option value="system">📱 Phone Default Alarm Sound</option>
+        </select>
+        <button class="cozy-btn soft" onclick="previewTuneOnly()">🎵 Tune Sun Kar Dekhein</button>
       </div>
 
       <div class="setting-card">
         <h3>🔔 Full-Screen Alert Test</h3>
-        <p>Media Volume full rakh kar check karo ki chime sound, voice aur +5 / +10 min snooze kaisa chalta hai.</p>
+        <p>Check karo ki full-screen popup, chuni hui tune aur voice ek saath kaise chalti hai:</p>
         <button class="cozy-btn" onclick="triggerTestAlarm()">Test Alert Chalao</button>
         <div class="voice-diag" id="voiceDiagText">Voice Engine check ho raha hai...</div>
-      </div>
-
-      <div class="setting-card">
-        <h3>🔊 Sound & Voice Activate</h3>
-        <p>Chime aur bolne wale engine ko ek tap se wake-up karein.</p>
-        <button class="cozy-btn soft" id="soundStatusBtn" onclick="unlockAudio(true)">Chime & Voice Test Karein</button>
       </div>
 
       <div class="setting-card">
@@ -1303,6 +1393,37 @@
       other: "🌸"
     };
 
+    const VOICE_PRESETS = {
+      sweet_girl: { gender: "female", pitch: 1.28, rate: 0.96 },
+      little_girl: { gender: "female", pitch: 1.62, rate: 1.04 },
+      little_boy: { gender: "male", pitch: 1.48, rate: 1.05 },
+      soft_didi: { gender: "female", pitch: 1.12, rate: 0.92 },
+      normal_boy: { gender: "male", pitch: 0.96, rate: 0.96 }
+    };
+
+    const TUNE_NOTES = {
+      chime: [
+        { f: 523.25, d: 0.16 }, { f: 659.25, d: 0.16 }, { f: 783.99, d: 0.16 }, { f: 1046.5, d: 0.35 }
+      ],
+      musicbox: [
+        { f: 659.25, d: 0.14 }, { f: 783.99, d: 0.14 }, { f: 987.77, d: 0.14 },
+        { f: 1046.5, d: 0.18 }, { f: 987.77, d: 0.14 }, { f: 783.99, d: 0.28 }
+      ],
+      bell: [
+        { f: 440.0, d: 0.38 }, { f: 880.0, d: 0.55 }
+      ],
+      birdie: [
+        { f: 1174.66, d: 0.10 }, { f: 1396.91, d: 0.12 }, { f: 0, d: 0.08 },
+        { f: 1174.66, d: 0.10 }, { f: 1567.98, d: 0.18 }
+      ],
+      classic: [
+        { f: 880.0, d: 0.14 }, { f: 0, d: 0.08 }, { f: 880.0, d: 0.14 }, { f: 0, d: 0.08 }, { f: 880.0, d: 0.22 }
+      ],
+      system: [
+        { f: 783.99, d: 0.18 }, { f: 1046.5, d: 0.28 }
+      ]
+    };
+
     const DEFAULT_REGULAR = [
       { id: "r1", baseTime: "06:00", endTime: "06:30", shiftMins: 0, title: "Subah Uthna & Fresh Hona", category: "wake", voice: "Good morning Pika Boy! Subah ke 6 baj gaye hain, ab uth jao.", enabled: true },
       { id: "r2", baseTime: "06:30", endTime: "", shiftMins: 0, title: "1 Glass Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", enabled: true },
@@ -1342,6 +1463,12 @@
       stickyNote: "Consistency today, success tomorrow ♡",
       streakCount: 0,
       lastStreakDate: "",
+      soundSettings: {
+        voicePreset: "sweet_girl",
+        customPitch: 1.30,
+        customSpeed: 0.96,
+        tune: "chime"
+      },
       activeSnooze: null,
       triggeredLog: {}
     };
@@ -1378,6 +1505,25 @@
       return state.completedByProfile[state.activeProfile];
     }
 
+    function getResolvedVoiceConfig() {
+      const s = state.soundSettings || { voicePreset: "sweet_girl", customPitch: 1.3, customSpeed: 0.96, tune: "chime" };
+      if (s.voicePreset === "custom") {
+        return {
+          gender: s.customPitch >= 1.15 ? "female" : "male",
+          pitch: Number(s.customPitch) || 1.3,
+          rate: Number(s.customSpeed) || 0.96,
+          tune: s.tune || "chime"
+        };
+      }
+      const p = VOICE_PRESETS[s.voicePreset] || VOICE_PRESETS.sweet_girl;
+      return {
+        gender: p.gender,
+        pitch: p.pitch,
+        rate: p.rate,
+        tune: s.tune || "chime"
+      };
+    }
+
     function loadState() {
       const raw =
         localStorage.getItem("pika_day_v1") ||
@@ -1397,6 +1543,9 @@
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
           state.streakCount = p.streakCount || 0;
           state.lastStreakDate = p.lastStreakDate || "";
+          if (p.soundSettings) {
+            state.soundSettings = { ...state.soundSettings, ...p.soundSettings };
+          }
 
           if (state.lastStreakDate && state.lastStreakDate !== getTodayKey() && state.lastStreakDate !== getYesterdayKey()) {
             state.streakCount = 0;
@@ -1419,16 +1568,71 @@
         } catch (e) {}
       }
       state.dateKey = getTodayKey();
-      document.getElementById("waterGoalInput").value = state.waterGoal;
+      syncSoundControlsUI();
       saveState();
     }
 
     function saveState() {
       localStorage.setItem("pika_day_v1", JSON.stringify(state));
+      syncSoundPrefsToNative();
       syncNativeAlarms();
     }
 
-    /* Native Android Alarm Sync (For APK Auto-Open) */
+    function syncSoundControlsUI() {
+      const s = state.soundSettings;
+      document.getElementById("waterGoalInput").value = state.waterGoal;
+      document.getElementById("voicePresetSelect").value = s.voicePreset || "sweet_girl";
+      document.getElementById("tunePresetSelect").value = s.tune || "chime";
+      document.getElementById("pitchSlider").value = s.customPitch || 1.30;
+      document.getElementById("speedSlider").value = s.customSpeed || 0.96;
+      document.getElementById("pitchValText").textContent = Number(s.customPitch || 1.30).toFixed(2);
+      document.getElementById("speedValText").textContent = Number(s.customSpeed || 0.96).toFixed(2) + "x";
+      document.getElementById("customVoiceBox").classList.toggle("hidden", s.voicePreset !== "custom");
+    }
+
+    function onVoicePresetChange() {
+      state.soundSettings.voicePreset = document.getElementById("voicePresetSelect").value;
+      syncSoundControlsUI();
+      saveState();
+      previewVoiceOnly();
+    }
+
+    function onCustomSliderChange() {
+      state.soundSettings.customPitch = parseFloat(document.getElementById("pitchSlider").value);
+      state.soundSettings.customSpeed = parseFloat(document.getElementById("speedSlider").value);
+      syncSoundControlsUI();
+      saveState();
+    }
+
+    function onTuneChange() {
+      state.soundSettings.tune = document.getElementById("tunePresetSelect").value;
+      saveState();
+      previewTuneOnly();
+    }
+
+    function previewVoiceOnly() {
+      const sample = "Pika Boy, ab paani peene aur padhai karne ka time ho gaya hai!";
+      speak(sample);
+    }
+
+    function previewTuneOnly() {
+      if (window.PikaNative && typeof window.PikaNative.previewTune === "function") {
+        try {
+          window.PikaNative.previewTune(state.soundSettings.tune || "chime");
+          return;
+        } catch (e) {}
+      }
+      playChime();
+    }
+
+    /* Native Android Bridge */
+    function syncSoundPrefsToNative() {
+      if (!window.PikaNative || typeof window.PikaNative.saveSoundPrefs !== "function") return;
+      try {
+        window.PikaNative.saveSoundPrefs(JSON.stringify(getResolvedVoiceConfig()));
+      } catch (e) {}
+    }
+
     function syncNativeAlarms() {
       if (!window.PikaNative || typeof window.PikaNative.syncAlarms !== "function") return;
       try {
@@ -1492,7 +1696,7 @@
           state.activeSnooze = null;
           localStorage.setItem("pika_day_v1", JSON.stringify(state));
         }
-        openAlarm(obj, eff);
+        openAlarm(obj, eff, true);
       } catch (e) {}
     };
 
@@ -1512,10 +1716,9 @@
       card.style.display = "block";
       try {
         const status = JSON.parse(window.PikaNative.getPermissionStatus());
-        const b1 = document.getElementById("btnOverlayPerm");
-        const b2 = document.getElementById("btnAlarmPerm");
-        b1.textContent = status.overlay ? "✅ Appear on Top" : "⚠️ Appear on Top";
-        b2.textContent = status.exactAlarm ? "✅ Exact Alarm" : "⚠️ Exact Alarm";
+        document.getElementById("btnOverlayPerm").textContent = status.overlay ? "✅ Appear on Top" : "⚠️ Appear on Top";
+        document.getElementById("btnAlarmPerm").textContent = status.exactAlarm ? "✅ Exact Alarm" : "⚠️ Exact Alarm";
+        document.getElementById("btnNotifPerm").textContent = status.notif ? "✅ Lock-Screen Alerts ON" : "⚠️ Allow Lock-Screen Alerts";
       } catch (e) {}
     }
 
@@ -1528,6 +1731,13 @@
     function openAlarmPerm() {
       if (window.PikaNative && window.PikaNative.openAlarmSettings) {
         window.PikaNative.openAlarmSettings();
+      }
+    }
+
+    function requestNotifPerm() {
+      if (window.PikaNative && window.PikaNative.requestNotificationPermission) {
+        window.PikaNative.requestNotificationPermission();
+        setTimeout(updateNativePermUI, 1200);
       }
     }
 
@@ -1630,51 +1840,36 @@
       return [...getCurrentTasks()].sort((a, b) => toMins(getEffTime(a)) - toMins(getEffTime(b)));
     }
 
-    /* Audio & Voice (Native APK TTS + Browser Web Speech Fallback) */
+    /* Audio & Voice */
     function updateVoiceDiag() {
       const el = document.getElementById("voiceDiagText");
       if (!el) return;
       if (window.PikaNative && typeof window.PikaNative.speak === "function") {
-        el.textContent = "✅ Native Android Voice Engine Active (APK Mode)";
+        el.textContent = "✅ Native Background Alarm & Voice Service Active (Lock-Screen Ready)";
         return;
       }
       if (!("speechSynthesis" in window)) {
-        el.textContent = "⚠️ Is preview browser me voice TTS available nahi hai — Chrome aur APK me bolega.";
+        el.textContent = "⚠️ Browser preview me voice limited hai — APK me lock screen par bhi bolega.";
         return;
       }
-      const voices = window.speechSynthesis.getVoices();
-      if (voices && voices.length > 0) {
-        const hi = voices.find(v => v.lang.toLowerCase().includes("hi") || v.lang.toLowerCase().includes("in"));
-        el.textContent = hi
-          ? `✅ Voice Ready: ${hi.name} (${hi.lang})`
-          : `✅ Voice Ready: ${voices[0].name}`;
-      } else {
-        el.textContent = "ℹ️ In-app preview me voice muted ho sakti hai (Chrome aur APK me 100% bolega).";
-      }
+      el.textContent = "✅ Browser Audio & Voice Ready";
     }
 
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = updateVoiceDiag;
     }
 
-    function unlockAudio(playTest = false) {
+    function unlockAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.getVoices();
-        }
+        if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
         audioReady = true;
-        updateVoiceDiag();
-        if (playTest) {
-          playChime();
-          setTimeout(() => speak("Pika Boy, PikaDay ka sound aur voice alert bilkul ready hai!"), 700);
-        }
       } catch (e) {}
     }
 
     document.addEventListener("pointerdown", () => {
-      if (!audioReady) unlockAudio(false);
+      if (!audioReady) unlockAudio();
     }, { once: true });
 
     function playChime() {
@@ -1682,37 +1877,45 @@
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
 
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
-          const osc1 = audioCtx.createOscillator();
-          const osc2 = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
+        const tuneId = state.soundSettings.tune || "chime";
+        const seq = TUNE_NOTES[tuneId] || TUNE_NOTES.chime;
+        let offset = 0;
 
-          osc1.type = "triangle";
-          osc2.type = "sine";
-          osc1.frequency.value = freq;
-          osc2.frequency.value = freq * 2;
+        seq.forEach(note => {
+          if (note.f > 0) {
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
 
-          const t = audioCtx.currentTime + i * 0.16;
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.exponentialRampToValueAtTime(0.45, t + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+            osc1.type = "triangle";
+            osc2.type = "sine";
+            osc1.frequency.value = note.f;
+            osc2.frequency.value = note.f * 2;
 
-          osc1.connect(gain);
-          osc2.connect(gain);
-          gain.connect(audioCtx.destination);
+            const t = audioCtx.currentTime + offset;
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.45, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + note.d + 0.16);
 
-          osc1.start(t);
-          osc2.start(t);
-          osc1.stop(t + 0.55);
-          osc2.stop(t + 0.55);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start(t);
+            osc2.start(t);
+            osc1.stop(t + note.d + 0.18);
+            osc2.stop(t + note.d + 0.18);
+          }
+          offset += note.d;
         });
       } catch (e) {}
     }
 
     function speak(text) {
+      const cfg = getResolvedVoiceConfig();
       if (window.PikaNative && typeof window.PikaNative.speak === "function") {
         try {
+          window.PikaNative.saveSoundPrefs(JSON.stringify(cfg));
           window.PikaNative.speak(text);
           return;
         } catch (e) {}
@@ -1723,24 +1926,28 @@
         const u = new SpeechSynthesisUtterance(text);
         const voices = window.speechSynthesis.getVoices();
         if (voices && voices.length > 0) {
-          const preferred =
-            voices.find(v => v.lang.toLowerCase() === "hi-in") ||
-            voices.find(v => v.lang.toLowerCase().startsWith("hi")) ||
-            voices.find(v => v.lang.toLowerCase() === "en-in") ||
-            voices[0];
-          u.voice = preferred;
-          u.lang = preferred.lang;
+          const hiVoices = voices.filter(v => v.lang.toLowerCase().includes("hi") || v.lang.toLowerCase().includes("in"));
+          const pool = hiVoices.length ? hiVoices : voices;
+          let chosen = pool[0];
+          if (cfg.gender === "female") {
+            chosen = pool.find(v => /female|hia|hic|hie|woman|girl/i.test(v.name)) || pool[0];
+          } else {
+            chosen = pool.find(v => /male|hid|hif|man|boy/i.test(v.name)) || pool[pool.length - 1];
+          }
+          u.voice = chosen;
+          u.lang = chosen.lang;
         } else {
           u.lang = "hi-IN";
         }
+        u.pitch = cfg.pitch;
+        u.rate = cfg.rate;
         u.volume = 1;
-        u.rate = 0.96;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
 
     /* Alarm Overlay */
-    function openAlarm(task, timeStr) {
+    function openAlarm(task, timeStr, isAlreadyRingingInNativeService = false) {
       activeAlarmTask = task;
       document.getElementById("alarmEmoji").textContent = ICONS[task.category] || "⏰";
       const endStr = task.endTime ? ` – ${format12(getEffEndTime(task))}` : "";
@@ -1750,14 +1957,34 @@
       document.getElementById("alarmVoice").textContent = line;
       document.getElementById("alarmOverlay").classList.remove("hidden");
 
+      clearInterval(alarmLoop);
+      alarmLoop = null;
+
+      // If running inside APK and not yet started by AlarmService, hand off to Native AlarmService
+      if (window.PikaNative && typeof window.PikaNative.startNativeAlarm === "function") {
+        if (!isAlreadyRingingInNativeService) {
+          try {
+            window.PikaNative.startNativeAlarm(JSON.stringify({
+              id: task.id || "slot",
+              title: task.title,
+              category: task.category || "other",
+              voice: line,
+              endTime: task.endTime || "",
+              effTime: timeStr
+            }));
+          } catch (e) {}
+        }
+        return;
+      }
+
+      // Browser Fallback Loop
       if (navigator.vibrate) navigator.vibrate([350, 180, 350, 180, 500]);
       playChime();
-      setTimeout(() => speak(line), 700);
+      setTimeout(() => speak(line), 850);
 
-      clearInterval(alarmLoop);
       alarmLoop = setInterval(() => {
         playChime();
-        setTimeout(() => speak(line), 750);
+        setTimeout(() => speak(line), 850);
         if (navigator.vibrate) navigator.vibrate([350, 180, 350]);
       }, 6500);
     }
@@ -1765,8 +1992,8 @@
     function stopAlarm() {
       clearInterval(alarmLoop);
       alarmLoop = null;
-      if (window.PikaNative && typeof window.PikaNative.stopSpeak === "function") {
-        try { window.PikaNative.stopSpeak(); } catch (e) {}
+      if (window.PikaNative && typeof window.PikaNative.stopAlarm === "function") {
+        try { window.PikaNative.stopAlarm(); } catch (e) {}
       }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       if (navigator.vibrate) navigator.vibrate(0);
@@ -1777,7 +2004,7 @@
       if (activeAlarmTask) {
         const targetId = activeAlarmTask.taskId || activeAlarmTask.id;
         const comp = getCurrentCompleted();
-        if (targetId && !comp.includes(targetId)) {
+        if (targetId && targetId !== "test_alert" && !comp.includes(targetId)) {
           comp.push(targetId);
           recordStreakToday();
         }
@@ -1833,15 +2060,15 @@
     }
 
     function triggerTestAlarm() {
-      unlockAudio(false);
+      unlockAudio();
       const now = new Date();
       const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       openAlarm({
         id: "test_alert",
         title: "Test Alert — Paani & Break",
         category: "water",
-        voice: "Pika Boy, yeh PikaDay test alert hai. Busy ho to plus 5 ya plus 10 minute daba sakte ho."
-      }, hhmm);
+        voice: "Pika Boy, yeh PikaDay alert hai. Busy ho to plus 5 ya plus 10 minute daba sakte ho."
+      }, hhmm, false);
     }
 
     /* Wake Lock */
@@ -1888,7 +2115,7 @@
           const item = { ...state.activeSnooze };
           state.activeSnooze = null;
           saveState();
-          openAlarm(item, hhmm);
+          openAlarm(item, hhmm, false);
         } else {
           const sec = Math.ceil(left / 1000);
           document.getElementById("snoozePill").classList.remove("hidden");
@@ -1908,7 +2135,7 @@
         if (eff === hhmm && !state.triggeredLog[key]) {
           state.triggeredLog[key] = true;
           saveState();
-          openAlarm(t, eff);
+          openAlarm(t, eff, false);
           break;
         }
       }
@@ -2175,7 +2402,8 @@
         profiles: state.profiles,
         waterGoal: state.waterGoal,
         stickyNote: state.stickyNote,
-        streakCount: state.streakCount
+        streakCount: state.streakCount,
+        soundSettings: state.soundSettings
       });
       const box = document.getElementById("backupBox");
       box.value = payload;
@@ -2201,6 +2429,8 @@
         if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
         if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
         if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
+        if (parsed.soundSettings) state.soundSettings = { ...state.soundSettings, ...parsed.soundSettings };
+        syncSoundControlsUI();
         saveState();
         renderHome();
         switchPage("home");
