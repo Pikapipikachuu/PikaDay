@@ -23,6 +23,7 @@
       --sage-soft: #EBF5EF;
       --blush: #E89B9B;
       --blush-soft: #FDEEEF;
+      --lavender-soft: #EFE6FA;
       --text: #3B3330;
       --muted: #8C7F7A;
       --stitch: #DFCFC5;
@@ -82,6 +83,11 @@
       gap: 4px;
       cursor: pointer;
       box-shadow: var(--shadow);
+      transition: transform 0.14s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.93);
     }
 
     .menu-btn span {
@@ -159,6 +165,16 @@
     .mini-card.water-card {
       background: #FEF1F2;
       border: 1.5px dashed #EFC2C6;
+    }
+
+    .mini-card.work-left-card {
+      background: #F4EEFC;
+      border: 1.5px dashed #D3C1EC;
+    }
+
+    .mini-card.work-done-card {
+      background: #F0F7F2;
+      border: 1.5px dashed #BDD8C7;
     }
 
     .mini-label {
@@ -508,6 +524,193 @@
       cursor: pointer;
     }
 
+    /* ================= DAILY WORK (BATCH BACKLOG) CARDS ================= */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .batch-card {
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 11px;
+      box-shadow: var(--shadow);
+    }
+
+    .batch-inner {
+      border: 1.5px dashed #E6D7CC;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .batch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--batch-bg, #EFE6FA);
+      border-bottom: 1.5px dashed #E4D2C7;
+      gap: 8px;
+    }
+
+    .batch-card:nth-child(5n+1) .batch-head { --batch-bg: #FDE5DA; color: #7C412E; }
+    .batch-card:nth-child(5n+2) .batch-head { --batch-bg: #EFE6FA; color: #564173; }
+    .batch-card:nth-child(5n+3) .batch-head { --batch-bg: #E2F3E8; color: #346348; }
+    .batch-card:nth-child(5n+4) .batch-head { --batch-bg: #E2F1FA; color: #2A5B78; }
+    .batch-card:nth-child(5n+5) .batch-head { --batch-bg: #FDF2CC; color: #785D1A; }
+
+    .batch-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .batch-name {
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .batch-count-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .batch-quick-add {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      color: inherit;
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .work-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 11px 11px;
+      border-bottom: 1px dashed #EFE4DC;
+      background: var(--paper);
+    }
+
+    .work-row:last-child {
+      border-bottom: none;
+    }
+
+    .work-row.is-done .work-text-wrap {
+      opacity: 0.54;
+    }
+
+    .work-row.is-done .work-title {
+      text-decoration: line-through;
+    }
+
+    .work-text-wrap {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .work-title {
+      font-size: 0.89rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.32;
+      word-break: break-word;
+    }
+
+    .work-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+    }
+
+    .lec-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: #F6EFEA;
+      color: #7D645D;
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+
+    .lec-badge.done {
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+    }
+
+    .work-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      height: 26px;
+      min-width: 28px;
+      padding: 0 6px;
+      border-radius: 9px;
+      border: 1.4px solid #E2D3C8;
+      background: var(--bg);
+      color: #5C4742;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn.minus {
+      background: var(--sage-soft);
+      border-color: #BDD8C7;
+      color: var(--sage-dark);
+    }
+
+    .step-btn:active {
+      transform: scale(0.91);
+    }
+
+    .send-slot-btn {
+      height: 26px;
+      width: 26px;
+      border-radius: 9px;
+      border: 1.4px dashed #E6C1C1;
+      background: var(--blush-soft);
+      font-size: 0.74rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .empty-work-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--paper);
+      border: 1.5px dashed var(--stitch);
+      border-radius: 22px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
     /* Undo Toast */
     .undo-toast {
       position: fixed;
@@ -543,11 +746,12 @@
       cursor: pointer;
     }
 
-    /* Slide-Out Left Drawer */
+    /* ================= COZY SLIDE-OUT LEFT DRAWER (3 LINES MENU) ================= */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(59, 51, 48, 0.35);
+      background: rgba(59, 51, 48, 0.36);
+      backdrop-filter: blur(2px);
       z-index: 60;
       opacity: 0;
       pointer-events: none;
@@ -564,121 +768,237 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 272px;
-      background: var(--bg);
+      width: 286px;
+      background-color: var(--bg);
+      background-image: radial-gradient(#E6D6CA 0.8px, transparent 0.8px);
+      background-size: 16px 16px;
       border-right: 1.5px dashed var(--stitch);
+      border-radius: 0 28px 28px 0;
       z-index: 70;
-      padding: 22px 16px;
+      padding: 18px 15px 18px;
       transform: translateX(-100%);
-      transition: transform 0.24s ease;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow-y: auto;
+      box-shadow: 10px 0 32px rgba(59, 51, 48, 0.12);
     }
 
     .drawer.open {
       transform: translateX(0);
     }
 
-    .drawer-brand {
-      padding: 0 6px 14px;
-      border-bottom: 1.5px dashed var(--stitch);
-      margin-bottom: 14px;
+    /* Cozy Brand Header Card inside Drawer */
+    .drawer-brand-card {
+      background: var(--paper);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 13px;
     }
 
-    .drawer-brand h2 {
+    .drawer-brand-inner {
+      border: 1.5px dashed #E5D4C8;
+      border-radius: 16px;
+      padding: 11px 12px;
+      background: linear-gradient(145deg, #FFFDFB, #FDF4EE);
+    }
+
+    .drawer-brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-app-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: #E56F67;
+      color: #FFFDFB;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(229, 111, 103, 0.28);
+      position: relative;
+    }
+
+    .drawer-app-badge::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFC83D;
+      position: absolute;
+      right: 5px;
+      top: 7px;
+    }
+
+    .drawer-brand-card h2 {
       font-family: "Patrick Hand", "Quicksand", sans-serif;
-      font-size: 1.48rem;
-      color: var(--sage-dark);
+      font-size: 1.44rem;
+      color: #5C4742;
+      line-height: 1.1;
+    }
+
+    .drawer-tagline {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .streak-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      margin-top: 6px;
-      background: #FFF3DC;
-      border: 1px solid #F0D9A8;
+      margin-top: 9px;
+      background: #FFF4DC;
+      border: 1.5px dashed #EBD09B;
       color: #8A5E14;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
     }
 
-    /* Profile Switcher inside Drawer */
+    /* Profile Switcher Card inside Drawer */
     .profile-box {
       background: var(--paper);
       border: 1.5px dashed var(--stitch);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 10px;
       margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(92, 72, 62, 0.03);
     }
 
     .profile-box-label {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
       margin-bottom: 7px;
-      padding-left: 2px;
+      padding-left: 3px;
     }
 
     .profile-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 7px;
     }
 
     .profile-tab {
       padding: 8px 6px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
 
     .profile-tab.active {
       background: var(--sage);
       color: #FFFFFF;
       border-color: var(--sage);
+      box-shadow: 0 3px 9px rgba(106, 153, 126, 0.25);
+    }
+
+    .drawer-section-label {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 0 6px 6px;
     }
 
     .nav-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .nav-item {
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 12px 14px;
-      border-radius: 15px;
-      border: none;
-      background: transparent;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 16px;
+      border: 1.5px solid transparent;
+      background: var(--paper);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(92, 72, 62, 0.03);
+      transition: all 0.15s ease;
+    }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-icon-pill {
+      width: 29px;
+      height: 29px;
+      border-radius: 10px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
     }
 
     .nav-item.active {
       background: var(--sage-soft);
+      border-color: #BBD9C7;
       color: var(--sage-dark);
     }
 
+    .nav-item.active .nav-icon-pill {
+      background: #FFFFFF;
+    }
+
+    .nav-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #EFE6FA;
+      color: #5B4678;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .drawer-bottom-group {
+      margin-top: 18px;
+      padding-top: 13px;
+      border-top: 1.5px dashed var(--stitch);
+    }
+
     .drawer-foot {
-      font-size: 0.75rem;
-      color: var(--muted);
-      padding: 12px 6px 0;
+      text-align: center;
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 0.92rem;
+      color: #8C7870;
+      padding-top: 11px;
     }
 
     /* Secondary Pages Cards */
@@ -755,7 +1075,7 @@
       margin-bottom: 10px;
     }
 
-    /* Audio Import Box (Used in Global Settings + Slot Modal) */
+    /* Audio Import Box */
     .audio-import-box {
       background: var(--bg);
       border: 1.5px dashed #D8C5B8;
@@ -1106,48 +1426,86 @@
       </button>
       <div class="header-title" id="headerTitle">PikaDay ♡</div>
     </div>
-    <button class="add-pill" id="headerAddBtn" onclick="openModal()">+ Slot</button>
+    <button class="add-pill" id="headerAddBtn" onclick="handleHeaderAddClick()">+ Slot</button>
   </header>
 
-  <!-- Left Drawer -->
+  <!-- Cozy Left Drawer (3-Lines Menu) -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
   <aside class="drawer" id="drawer">
     <div>
-      <div class="drawer-brand">
-        <h2>PikaDay 🌿</h2>
-        <div class="streak-pill" id="streakBadge">🔥 Streak: 0 Days</div>
+      <!-- Cozy Brand Header Card -->
+      <div class="drawer-brand-card">
+        <div class="drawer-brand-inner">
+          <div class="drawer-brand-top">
+            <div class="drawer-brand-title">
+              <div class="drawer-app-badge">P</div>
+              <div>
+                <h2>PikaDay ♡</h2>
+                <div class="drawer-tagline">Cozy routine & study journal</div>
+              </div>
+            </div>
+          </div>
+          <div class="streak-pill" id="streakBadge">🔥 Streak: 0 Days</div>
+        </div>
       </div>
 
       <!-- Profile Switcher -->
       <div class="profile-box">
-        <div class="profile-box-label">Routine Mode</div>
+        <div class="profile-box-label">Routine Mode ✦</div>
         <div class="profile-tabs">
           <button class="profile-tab active" id="profRegularBtn" onclick="switchProfile('regular')">🌿 Regular</button>
           <button class="profile-tab" id="profSundayBtn" onclick="switchProfile('sunday')">🌸 Sunday/Off</button>
         </div>
       </div>
 
+      <!-- Primary Planner Navigation (Timetable -> Daily Work) -->
+      <div class="drawer-section-label">My Planner</div>
       <nav class="nav-list">
         <button class="nav-item active" data-page="home" onclick="switchPage('home')">
-          📅 Timetable
+          <span class="nav-item-left">
+            <span class="nav-icon-pill">📅</span>
+            <span>Timetable</span>
+          </span>
         </button>
-        <button class="nav-item" data-page="alerts" onclick="switchPage('alerts')">
-          🔔 Alarm & Sound
-        </button>
-        <button class="nav-item" data-page="controls" onclick="switchPage('controls')">
-          ⚙️ Controls & Backup
+
+        <button class="nav-item" data-page="dailywork" onclick="switchPage('dailywork')">
+          <span class="nav-item-left">
+            <span class="nav-icon-pill">📝</span>
+            <span>Daily Work</span>
+          </span>
+          <span class="nav-badge" id="drawerWorkBadge">0 lec</span>
         </button>
       </nav>
     </div>
-    <div class="drawer-foot">
-      Tap = edit • Right swipe = delete ✦
+
+    <!-- Bottom Settings Group (Alarm & Sound + Controls & Backup) -->
+    <div class="drawer-bottom-group">
+      <div class="drawer-section-label">Settings & Tools</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-page="alerts" onclick="switchPage('alerts')">
+          <span class="nav-item-left">
+            <span class="nav-icon-pill">🔔</span>
+            <span>Alarm & Sound</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-page="controls" onclick="switchPage('controls')">
+          <span class="nav-item-left">
+            <span class="nav-icon-pill">⚙️</span>
+            <span>Controls & Backup</span>
+          </span>
+        </button>
+      </nav>
+      <div class="drawer-foot">
+        Chhote-chhote steps, roz ki jeet ✦
+      </div>
     </div>
   </aside>
 
   <!-- Main Content -->
   <main class="container">
 
-    <!-- PAGE 1: HOME -->
+    <!-- PAGE 1: HOME (TIMETABLE) -->
     <section class="page active" id="page-home">
       <div class="mini-cards">
         <div class="mini-card time-card">
@@ -1199,7 +1557,30 @@
       </div>
     </section>
 
-    <!-- PAGE 2: ALARM & SOUND -->
+    <!-- PAGE 2: DAILY WORK (BATCH-WISE LECTURE & BACKLOG TRACKER) -->
+    <section class="page" id="page-dailywork">
+      <div class="mini-cards">
+        <div class="mini-card work-left-card">
+          <div class="mini-label">📚 Bacha Hua Work</div>
+          <div>
+            <div class="mini-big" id="workLeftCount">0 lec</div>
+            <div class="mini-sub" id="workActiveBatches">0 batches active</div>
+          </div>
+        </div>
+
+        <div class="mini-card work-done-card">
+          <div class="mini-label">✨ Complete Kiya</div>
+          <div>
+            <div class="mini-big" id="workDoneCount">0 / 0</div>
+            <div class="mini-sub">topics done</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="batch-list" id="dailyWorkList"></div>
+    </section>
+
+    <!-- PAGE 3: ALARM & SOUND -->
     <section class="page" id="page-alerts">
       <div class="setting-card" id="nativePermCard" style="display:none;">
         <h3>📱 Auto-Open & Lock Screen Permissions</h3>
@@ -1275,11 +1656,11 @@
       </div>
     </section>
 
-    <!-- PAGE 3: CONTROLS & BACKUP -->
+    <!-- PAGE 4: CONTROLS & BACKUP -->
     <section class="page" id="page-controls">
       <div class="setting-card">
-        <h3>📦 Timetable Backup & Restore</h3>
-        <p>Apna timetable copy karke safe rakh lo, ya purana backup paste karke wapas lao.</p>
+        <h3>📦 Timetable & Daily Work Backup</h3>
+        <p>Apna timetable aur Daily Work copy karke safe rakh lo, ya purana backup paste karke wapas lao.</p>
         <textarea class="backup-area" id="backupBox" placeholder="Yahan backup code dikhega ya paste karein..."></textarea>
         <div class="backup-row">
           <button class="cozy-btn soft" onclick="exportBackup()">📋 Copy Backup</button>
@@ -1346,7 +1727,7 @@
     </div>
   </div>
 
-  <!-- EDIT / ADD BOTTOM SHEET -->
+  <!-- EDIT / ADD TIMETABLE SLOT MODAL -->
   <div class="modal-backdrop hidden" id="slotModal" onclick="handleModalBackdrop(event)">
     <div class="sheet">
       <div class="sheet-head">
@@ -1414,6 +1795,39 @@
     </div>
   </div>
 
+  <!-- EDIT / ADD DAILY WORK MODAL -->
+  <div class="modal-backdrop hidden" id="workModal" onclick="handleWorkModalBackdrop(event)">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="workModalHeading">Daily Work Add Karein 📝</h3>
+        <button class="close-x" onclick="closeWorkModal()">✕</button>
+      </div>
+
+      <input type="hidden" id="editWorkId" />
+
+      <div class="field">
+        <label>Batch Name (Purana chuno ya naya likho)</label>
+        <input type="text" id="inpWorkBatch" list="batchSuggestions" placeholder="Jaise: Offline Batch / Yakeen 3.0" />
+        <datalist id="batchSuggestions"></datalist>
+      </div>
+
+      <div class="field">
+        <label>Chapter / Kya Karna Hai</label>
+        <input type="text" id="inpWorkTitle" placeholder="Jaise: Zoology ke current Ch. ka lec" />
+      </div>
+
+      <div class="field">
+        <label>Kitne Lectures Bache Hain (Count)</label>
+        <input type="number" id="inpWorkRemaining" min="0" max="200" value="3" />
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn-del" id="btnDeleteWork" onclick="deleteWorkItem()">Delete</button>
+        <button class="btn-save" onclick="saveWorkItem()">Save</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ICONS = {
       wake: "☀️",
@@ -1424,7 +1838,6 @@
       other: "🌸"
     };
 
-    /* Realistic, clean Hindi TTS presets (avoid extreme pitch distortion) */
     const VOICE_PRESETS = {
       sweet_girl: { gender: "female", pitch: 1.16, rate: 0.96 },
       little_girl: { gender: "female", pitch: 1.32, rate: 1.00 },
@@ -1479,6 +1892,17 @@
       { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", customAudioKey: "", customAudioName: "", enabled: true }
     ];
 
+    const DEFAULT_DAILY_WORK = [
+      { id: "dw1", batch: "Offline Batch", title: "Zoology ke current Ch. ka lec", remaining: 3, done: false },
+      { id: "dw2", batch: "Offline Batch", title: "Botany ke current Ch. ke lec", remaining: 3, done: false },
+      { id: "dw3", batch: "Yakeen 3.0", title: "Zoology ke current Ch. ke lec", remaining: 1, done: false },
+      { id: "dw4", batch: "Yakeen 3.0", title: "OC ke current Ch. ke lec", remaining: 2, done: false },
+      { id: "dw5", batch: "Arjuna 2.0", title: "Current Ch. ke lec", remaining: 3, done: false },
+      { id: "dw6", batch: "Yakeen 2.0", title: "OC ke current Ch. ke lec", remaining: 0, done: true },
+      { id: "dw7", batch: "Yakeen 1.0", title: "Zoology ke current Ch. ke lec", remaining: 0, done: true },
+      { id: "dw8", batch: "Yakeen 1.0", title: "Botany ke current Ch. ka lec", remaining: 0, done: true }
+    ];
+
     let state = {
       dateKey: getTodayKey(),
       activeProfile: "regular",
@@ -1490,6 +1914,7 @@
         regular: [],
         sunday: []
       },
+      dailyWork: JSON.parse(JSON.stringify(DEFAULT_DAILY_WORK)),
       waterCount: 0,
       waterGoal: 8,
       stickyNote: "Consistency today, success tomorrow ♡",
@@ -1515,7 +1940,6 @@
     let undoTimer = null;
     let activeHtmlAudio = null;
 
-    /* Temporary Modal Audio State while editing a slot */
     let modalAudioDraft = {
       key: "",
       name: "",
@@ -1663,13 +2087,15 @@
           } else if (Array.isArray(p.tasks) && p.tasks.length) {
             state.profiles.regular = p.tasks.map(t => ({ endTime: "", customAudioKey: "", customAudioName: "", ...t }));
           }
+          if (Array.isArray(p.dailyWork)) {
+            state.dailyWork = p.dailyWork;
+          }
           state.waterGoal = p.waterGoal || 8;
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
           state.streakCount = p.streakCount || 0;
           state.lastStreakDate = p.lastStreakDate || "";
           if (p.soundSettings) {
             state.soundSettings = { ...state.soundSettings, ...p.soundSettings };
-            // Migrate old "custom" slider preset cleanly
             if (state.soundSettings.voicePreset === "custom") {
               state.soundSettings.voicePreset = state.soundSettings.globalAudioName ? "custom_file" : "sweet_girl";
             }
@@ -1995,7 +2421,7 @@
       updateDrawerUI();
     }
 
-    /* Drawer & Navigation */
+    /* ================= DRAWER & NAVIGATION ================= */
     function openDrawer() {
       updateDrawerUI();
       document.getElementById("drawer").classList.add("open");
@@ -2013,6 +2439,12 @@
       document.getElementById("streakBadge").textContent = `🔥 Streak: ${state.streakCount} ${state.streakCount === 1 ? "Day" : "Days"}`;
       document.getElementById("profRegularBtn").classList.toggle("active", state.activeProfile === "regular");
       document.getElementById("profSundayBtn").classList.toggle("active", state.activeProfile === "sunday");
+
+      const totalLecLeft = (state.dailyWork || []).reduce((sum, item) => sum + (item.done ? 0 : Math.max(0, Number(item.remaining) || 0)), 0);
+      const badge = document.getElementById("drawerWorkBadge");
+      if (badge) {
+        badge.textContent = totalLecLeft > 0 ? `${totalLecLeft} lec` : "Done ✓";
+      }
     }
 
     function switchProfile(prof) {
@@ -2026,6 +2458,14 @@
       closeDrawer();
     }
 
+    function handleHeaderAddClick() {
+      if (currentPage === "dailywork") {
+        openWorkModal();
+      } else {
+        openModal();
+      }
+    }
+
     function switchPage(pageId) {
       currentPage = pageId;
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
@@ -2037,11 +2477,23 @@
 
       const titles = {
         home: state.activeProfile === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡",
+        dailywork: "Daily Work 📝",
         alerts: "Alarm & Sound 🔔",
         controls: "Controls & Backup ⚙️"
       };
       document.getElementById("headerTitle").textContent = titles[pageId] || "PikaDay";
-      document.getElementById("headerAddBtn").style.display = pageId === "home" ? "inline-block" : "none";
+
+      const addBtn = document.getElementById("headerAddBtn");
+      if (pageId === "home") {
+        addBtn.style.display = "inline-block";
+        addBtn.textContent = "+ Slot";
+      } else if (pageId === "dailywork") {
+        addBtn.style.display = "inline-block";
+        addBtn.textContent = "+ Work";
+        renderDailyWork();
+      } else {
+        addBtn.style.display = "none";
+      }
 
       if (pageId === "alerts") {
         updateVoiceDiag();
@@ -2050,7 +2502,219 @@
       closeDrawer();
     }
 
-    /* Time Helpers */
+    /* ================= DAILY WORK (BATCH BACKLOG) LOGIC ================= */
+    function renderDailyWork() {
+      const items = state.dailyWork || [];
+      const totalLec = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
+      const doneItems = items.filter(it => it.done).length;
+
+      // Group by batch preserving order
+      const groups = {};
+      const batchOrder = [];
+      items.forEach(it => {
+        const b = (it.batch || "General").trim();
+        if (!groups[b]) {
+          groups[b] = [];
+          batchOrder.push(b);
+        }
+        groups[b].push(it);
+      });
+
+      const activeBatchCount = batchOrder.filter(b => groups[b].some(x => !x.done)).length;
+
+      document.getElementById("workLeftCount").textContent = `${totalLec} lec`;
+      document.getElementById("workActiveBatches").textContent = `${activeBatchCount} ${activeBatchCount === 1 ? "batch" : "batches"} active`;
+      document.getElementById("workDoneCount").textContent = `${doneItems} / ${items.length}`;
+      updateDrawerUI();
+
+      const listEl = document.getElementById("dailyWorkList");
+      listEl.innerHTML = "";
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-work-box">Abhi koi Daily Work nahi hai 🌿<br/>Upar <b>+ Work</b> dabakar apna batch aur chapter add karo!</div>`;
+        return;
+      }
+
+      batchOrder.forEach(batchName => {
+        const batchItems = groups[batchName];
+        const batchLecLeft = batchItems.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
+
+        const card = document.createElement("div");
+        card.className = "batch-card";
+
+        const inner = document.createElement("div");
+        inner.className = "batch-inner";
+
+        const head = document.createElement("div");
+        head.className = "batch-head";
+        head.innerHTML = `
+          <div class="batch-title-wrap">
+            <span class="batch-name">${escapeHtml(batchName)}</span>
+            <span class="batch-count-pill">${batchLecLeft > 0 ? `${batchLecLeft} lec bache` : "All Done ♡"}</span>
+          </div>
+          <button class="batch-quick-add" onclick="openWorkModal(null, '${escapeAttr(batchName)}')">+ Add</button>
+        `;
+        inner.appendChild(head);
+
+        batchItems.forEach(it => {
+          const row = document.createElement("div");
+          row.className = `work-row ${it.done ? "is-done" : ""}`;
+
+          const rem = Math.max(0, Number(it.remaining) || 0);
+          const badgeText = it.done
+            ? "Completed ✓"
+            : (rem > 0 ? `${rem} lec bache` : "Pending");
+
+          row.innerHTML = `
+            <button class="check-circle ${it.done ? "checked" : ""}" aria-label="Toggle work done" onclick="toggleWorkDone('${it.id}')">✓</button>
+            <div class="work-text-wrap" onclick="openWorkModal('${it.id}')">
+              <div class="work-title">${escapeHtml(it.title)}</div>
+              <div class="work-meta">
+                <span class="lec-badge ${it.done ? "done" : ""}">${badgeText}</span>
+              </div>
+            </div>
+            <div class="work-controls">
+              <button class="step-btn minus" title="1 lecture complete" onclick="adjustWorkCount('${it.id}', -1)">-1</button>
+              <button class="step-btn" title="1 lecture add" onclick="adjustWorkCount('${it.id}', 1)">+1</button>
+              <button class="send-slot-btn" title="Timetable me daalein" onclick="sendWorkToTimetable('${it.id}')">📅</button>
+            </div>
+          `;
+          inner.appendChild(row);
+        });
+
+        card.appendChild(inner);
+        listEl.appendChild(card);
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function toggleWorkDone(id) {
+      const item = (state.dailyWork || []).find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done) {
+        recordStreakToday();
+      } else if ((Number(item.remaining) || 0) === 0) {
+        item.remaining = 1;
+      }
+      saveState();
+      renderDailyWork();
+    }
+
+    function adjustWorkCount(id, delta) {
+      const item = (state.dailyWork || []).find(x => x.id === id);
+      if (!item) return;
+      const cur = Math.max(0, Number(item.remaining) || 0);
+      const next = Math.max(0, cur + delta);
+      item.remaining = next;
+
+      if (delta < 0) {
+        recordStreakToday();
+        if (next === 0) {
+          item.done = true;
+        }
+      } else if (delta > 0 && next > 0) {
+        item.done = false;
+      }
+
+      saveState();
+      renderDailyWork();
+    }
+
+    function sendWorkToTimetable(id) {
+      const item = (state.dailyWork || []).find(x => x.id === id);
+      if (!item) return;
+      switchPage("home");
+      openModal();
+
+      const now = new Date();
+      const nextMins = Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 15) * 15;
+      document.getElementById("inpTime").value = fromMins(nextMins);
+      document.getElementById("inpEndTime").value = fromMins(nextMins + 90);
+      document.getElementById("inpTitle").value = `${item.batch}: ${item.title}`;
+      document.getElementById("inpCategory").value = "study";
+      document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} ka ${item.title} karne ka time ho gaya hai.`;
+    }
+
+    function openWorkModal(id = null, presetBatch = "") {
+      const dl = document.getElementById("batchSuggestions");
+      const uniqueBatches = [...new Set((state.dailyWork || []).map(x => x.batch).filter(Boolean))];
+      dl.innerHTML = uniqueBatches.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
+
+      const delBtn = document.getElementById("btnDeleteWork");
+      if (id) {
+        const it = (state.dailyWork || []).find(x => x.id === id);
+        if (!it) return;
+        document.getElementById("workModalHeading").textContent = "Work Edit Karein ✎";
+        document.getElementById("editWorkId").value = it.id;
+        document.getElementById("inpWorkBatch").value = it.batch;
+        document.getElementById("inpWorkTitle").value = it.title;
+        document.getElementById("inpWorkRemaining").value = it.remaining;
+        delBtn.style.display = "block";
+      } else {
+        document.getElementById("workModalHeading").textContent = "Naya Work Add Karein 📝";
+        document.getElementById("editWorkId").value = "";
+        document.getElementById("inpWorkBatch").value = presetBatch || (uniqueBatches[0] || "Offline Batch");
+        document.getElementById("inpWorkTitle").value = "";
+        document.getElementById("inpWorkRemaining").value = 2;
+        delBtn.style.display = "none";
+      }
+      document.getElementById("workModal").classList.remove("hidden");
+    }
+
+    function closeWorkModal() {
+      document.getElementById("workModal").classList.add("hidden");
+    }
+
+    function handleWorkModalBackdrop(e) {
+      if (e.target.id === "workModal") closeWorkModal();
+    }
+
+    function saveWorkItem() {
+      const id = document.getElementById("editWorkId").value;
+      const batch = document.getElementById("inpWorkBatch").value.trim() || "General";
+      const title = document.getElementById("inpWorkTitle").value.trim();
+      const remaining = Math.max(0, parseInt(document.getElementById("inpWorkRemaining").value, 10) || 0);
+
+      if (!title) return;
+
+      if (!state.dailyWork) state.dailyWork = [];
+      if (id) {
+        const it = state.dailyWork.find(x => x.id === id);
+        if (it) {
+          it.batch = batch;
+          it.title = title;
+          it.remaining = remaining;
+          if (remaining > 0) it.done = false;
+        }
+      } else {
+        state.dailyWork.push({
+          id: "dw_" + Date.now(),
+          batch,
+          title,
+          remaining,
+          done: remaining === 0
+        });
+      }
+
+      saveState();
+      closeWorkModal();
+      renderDailyWork();
+    }
+
+    function deleteWorkItem() {
+      const id = document.getElementById("editWorkId").value;
+      if (!id) return;
+      state.dailyWork = (state.dailyWork || []).filter(x => x.id !== id);
+      saveState();
+      closeWorkModal();
+      renderDailyWork();
+    }
+
+    /* ================= TIME HELPERS ================= */
     function toMins(hhmm) {
       const [h, m] = hhmm.split(":").map(Number);
       return h * 60 + m;
@@ -2082,7 +2746,7 @@
       return [...getCurrentTasks()].sort((a, b) => toMins(getEffTime(a)) - toMins(getEffTime(b)));
     }
 
-    /* Audio & Voice */
+    /* ================= AUDIO & VOICE ================= */
     function updateVoiceDiag() {
       const el = document.getElementById("voiceDiagText");
       if (!el) return;
@@ -2168,7 +2832,6 @@
         const u = new SpeechSynthesisUtterance(text);
         const voices = window.speechSynthesis.getVoices();
         if (voices && voices.length > 0) {
-          // Strictly filter Hindi ("hi") first so English-India ("en-IN") doesn't mangle Hindi words
           const hiVoices = voices.filter(v => v.lang.toLowerCase().startsWith("hi"));
           const pool = hiVoices.length ? hiVoices : voices;
           let chosen = pool[0];
@@ -2189,7 +2852,7 @@
       } catch (e) {}
     }
 
-    /* Alarm Overlay */
+    /* ================= ALARM OVERLAY ================= */
     async function openAlarm(task, timeStr, isAlreadyRingingInNativeService = false) {
       activeAlarmTask = task;
       document.getElementById("alarmEmoji").textContent = ICONS[task.category] || "⏰";
@@ -2204,7 +2867,6 @@
       alarmLoop = null;
       stopHtmlAudio();
 
-      // Native APK mode: AlarmService handles audio/TTS in background & lock screen
       if (window.PikaNative && typeof window.PikaNative.startNativeAlarm === "function") {
         if (!isAlreadyRingingInNativeService) {
           try {
@@ -2222,7 +2884,6 @@
         return;
       }
 
-      // Browser mode: Check slot custom audio -> global custom audio -> tune + TTS
       if (navigator.vibrate) navigator.vibrate([350, 180, 350, 180, 500]);
 
       if (task.customAudioKey) {
@@ -2351,7 +3012,7 @@
       }
     }
 
-    /* Clock & Auto-Trigger Loop */
+    /* ================= CLOCK & AUTO-TRIGGER LOOP ================= */
     function tick() {
       const now = new Date();
       if (getTodayKey() !== state.dateKey) {
@@ -2365,7 +3026,6 @@
         weekday: "short", day: "numeric", month: "short"
       });
 
-      // Check Snooze
       if (state.activeSnooze) {
         const left = state.activeSnooze.targetTimestamp - Date.now();
         if (left <= 0) {
@@ -2383,7 +3043,6 @@
         document.getElementById("snoozePill").classList.add("hidden");
       }
 
-      // Check Scheduled Tasks
       const sorted = getSortedTasks();
       for (const t of sorted) {
         if (!t.enabled) continue;
@@ -2416,7 +3075,7 @@
       });
     }
 
-    /* Swipe-Right-to-Delete Attachment */
+    /* ================= SWIPE-RIGHT TO DELETE ================= */
     function attachSwipeRight(wrapper, row, bg, taskId) {
       let startX = 0;
       let startY = 0;
@@ -2533,12 +3192,14 @@
       renderHome();
     }
 
-    /* Render Home */
+    /* ================= RENDER HOME ================= */
     function renderHome() {
       document.getElementById("miniWater").textContent = `${state.waterCount} / ${state.waterGoal}`;
       document.getElementById("stickyNoteText").textContent = `${state.stickyNote} ✎`;
-      document.getElementById("headerTitle").textContent =
-        state.activeProfile === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡";
+      if (currentPage === "home") {
+        document.getElementById("headerTitle").textContent =
+          state.activeProfile === "sunday" ? "PikaDay • Sunday 🌸" : "PikaDay ♡";
+      }
 
       const list = document.getElementById("timetableList");
       list.innerHTML = "";
@@ -2657,6 +3318,7 @@
     function exportBackup() {
       const payload = JSON.stringify({
         profiles: state.profiles,
+        dailyWork: state.dailyWork,
         waterGoal: state.waterGoal,
         stickyNote: state.stickyNote,
         streakCount: state.streakCount,
@@ -2683,6 +3345,7 @@
           throw new Error("Invalid format");
         }
         state.profiles = parsed.profiles;
+        if (Array.isArray(parsed.dailyWork)) state.dailyWork = parsed.dailyWork;
         if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
         if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
         if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
@@ -2690,6 +3353,7 @@
         syncSoundControlsUI();
         saveState();
         renderHome();
+        renderDailyWork();
         switchPage("home");
       } catch (e) {
         alert("Backup code sahi nahi hai, please pura code paste karein.");
@@ -2735,7 +3399,7 @@
       switchPage("home");
     }
 
-    /* Edit / Add Modal */
+    /* ================= EDIT / ADD TIMETABLE MODAL ================= */
     function openModal(id = null) {
       stopHtmlAudio();
       const delBtn = document.getElementById("btnDelete");
@@ -2879,6 +3543,7 @@
     /* Init */
     loadState();
     renderHome();
+    renderDailyWork();
     checkPendingNativeAlarm();
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) checkPendingNativeAlarm();
