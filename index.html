@@ -755,38 +755,59 @@
       margin-bottom: 10px;
     }
 
-    .slider-group {
+    /* Audio Import Box (Used in Global Settings + Slot Modal) */
+    .audio-import-box {
       background: var(--bg);
+      border: 1.5px dashed #D8C5B8;
       border-radius: 14px;
       padding: 11px 12px;
       margin-bottom: 10px;
-      border: 1px solid var(--border);
     }
 
-    .slider-group.hidden {
+    .audio-import-box.hidden {
       display: none;
     }
 
-    .slider-row {
-      margin-bottom: 8px;
-    }
-
-    .slider-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .slider-head {
-      display: flex;
-      justify-content: space-between;
+    .audio-file-status {
       font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text);
-      margin-bottom: 4px;
+      color: #5C4742;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .slider-row input[type="range"] {
-      width: 100%;
-      accent-color: var(--sage);
+    .audio-import-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .mini-action-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-action-btn.primary {
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      border-color: #CBE2D4;
+    }
+
+    .mini-action-btn.danger {
+      flex: 0 0 auto;
+      background: var(--blush-soft);
+      color: #B85C5C;
+      border-color: #F2D1D1;
+      padding: 8px 11px;
     }
 
     .goal-row {
@@ -969,7 +990,7 @@
       border-radius: 28px 28px 0 0;
       padding: 20px 20px 26px;
       border-top: 2px dashed var(--stitch);
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
 
@@ -1070,6 +1091,10 @@
   </style>
 </head>
 <body>
+
+  <!-- Hidden File Pickers for Importing Custom Voice / Audio -->
+  <input type="file" id="globalAudioFileInput" accept="audio/*" style="display:none;" onchange="handleGlobalAudioUpload(event)" />
+  <input type="file" id="slotAudioFileInput" accept="audio/*" style="display:none;" onchange="handleSlotAudioUpload(event)" />
 
   <!-- Header -->
   <header class="header">
@@ -1178,7 +1203,7 @@
     <section class="page" id="page-alerts">
       <div class="setting-card" id="nativePermCard" style="display:none;">
         <h3>📱 Auto-Open & Lock Screen Permissions</h3>
-        <p>Phone band (locked) hone ya koi aur app chalate waqt apne aap open hone ke liye teeno ON rakho:</p>
+        <p>Phone lock hone ya koi aur app chalate waqt apne aap open hone ke liye teeno ON rakho:</p>
         <div class="perm-grid" style="margin-bottom:8px;">
           <button class="cozy-btn soft" id="btnOverlayPerm" onclick="openOverlayPerm()">Appear on Top</button>
           <button class="cozy-btn soft" id="btnAlarmPerm" onclick="openAlarmPerm()">Exact Alarm</button>
@@ -1189,30 +1214,23 @@
       <!-- VOICE SELECTOR -->
       <div class="setting-card">
         <h3>🗣️ Bolne Wali Aavaz (Voice Style)</h3>
-        <p>Chuno ki phone kis aavaz me bol kar yaad dilaye:</p>
+        <p>Default voice chuno ya apni recorded / downloaded audio file import karo:</p>
         <select class="select-box" id="voicePresetSelect" onchange="onVoicePresetChange()">
-          <option value="sweet_girl">🌸 Pyari Sweet Ladki (Sweet Girl)</option>
+          <option value="sweet_girl">🌸 Pyari Sweet Ladki (Sweet Hindi)</option>
           <option value="little_girl">👧 Chhoti Bachchi (Cute Kid Girl)</option>
           <option value="little_boy">👦 Chhota Bachcha (Cute Kid Boy)</option>
           <option value="soft_didi">🌿 Soft & Calm Voice</option>
           <option value="normal_boy">🧑 Normal Clear Voice</option>
-          <option value="custom">🎛️ Custom (Apne Hisab Se Set Karein)</option>
+          <option value="custom_file">📂 Custom Audio File (Apni File Import Karein)</option>
         </select>
 
-        <div class="slider-group hidden" id="customVoiceBox">
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>Aavaz Patli / Bhari (Pitch)</span>
-              <span id="pitchValText">1.30</span>
-            </div>
-            <input type="range" id="pitchSlider" min="0.6" max="1.8" step="0.05" value="1.30" oninput="onCustomSliderChange()" />
-          </div>
-          <div class="slider-row">
-            <div class="slider-head">
-              <span>Bolne Ki Speed</span>
-              <span id="speedValText">0.96x</span>
-            </div>
-            <input type="range" id="speedSlider" min="0.7" max="1.4" step="0.04" value="0.96" oninput="onCustomSliderChange()" />
+        <!-- Global Custom Audio Import Box -->
+        <div class="audio-import-box hidden" id="globalAudioBox">
+          <div class="audio-file-status" id="globalAudioStatus">Koi audio file select nahi hai</div>
+          <div class="audio-import-actions">
+            <button class="mini-action-btn primary" onclick="triggerGlobalAudioPick()">📂 Audio File Import Karein</button>
+            <button class="mini-action-btn" id="btnPlayGlobalAudio" onclick="previewGlobalCustomAudio()" style="display:none;">▶️</button>
+            <button class="mini-action-btn danger" id="btnClearGlobalAudio" onclick="clearGlobalCustomAudio()" style="display:none;">✕</button>
           </div>
         </div>
 
@@ -1222,11 +1240,11 @@
       <!-- TUNE SELECTOR -->
       <div class="setting-card">
         <h3>🎵 Alarm Tune (Ringtone)</h3>
-        <p>Bolne se pehle kaunsi tune baje:</p>
+        <p>TTS voice bolne se pehle kaunsi tune baje:</p>
         <select class="select-box" id="tunePresetSelect" onchange="onTuneChange()">
           <option value="chime">✨ Cozy Morning Chime</option>
           <option value="musicbox">🎶 Cute Music Box</option>
-          <option value="bell">🔔 Soft Temple / Meditation Bell</option>
+          <option value="bell">🔔 Soft Meditation Bell</option>
           <option value="birdie">🐦 Sweet Morning Birdie</option>
           <option value="classic">⏰ Gentle Wake-Up Beep</option>
           <option value="system">📱 Phone Default Alarm Sound</option>
@@ -1236,7 +1254,7 @@
 
       <div class="setting-card">
         <h3>🔔 Full-Screen Alert Test</h3>
-        <p>Check karo ki full-screen popup, chuni hui tune aur voice ek saath kaise chalti hai:</p>
+        <p>Check karo ki full-screen popup, tune aur voice kaise chalti hai:</p>
         <button class="cozy-btn" onclick="triggerTestAlarm()">Test Alert Chalao</button>
         <div class="voice-diag" id="voiceDiagText">Voice Engine check ho raha hai...</div>
       </div>
@@ -1367,8 +1385,21 @@
       </div>
 
       <div class="field">
-        <label>Phone Kya Bol Kar Bataye</label>
+        <label>Phone Kya Bol Kar Bataye (Text)</label>
         <input type="text" id="inpVoice" placeholder="Jaise: Pika Boy, paani pee lo" />
+      </div>
+
+      <!-- Per-Slot Custom Audio File Import -->
+      <div class="field">
+        <label>🎵 Is Slot Ke Liye Alag Audio File (Optional)</label>
+        <div class="audio-import-box">
+          <div class="audio-file-status" id="slotAudioStatus">Default Voice (Koi file attached nahi)</div>
+          <div class="audio-import-actions">
+            <button type="button" class="mini-action-btn primary" onclick="triggerSlotAudioPick()">📂 Audio File Chunein</button>
+            <button type="button" class="mini-action-btn" id="btnPlaySlotAudio" onclick="previewModalSlotAudio()" style="display:none;">▶️</button>
+            <button type="button" class="mini-action-btn danger" id="btnClearSlotAudio" onclick="clearModalSlotAudio()" style="display:none;">✕</button>
+          </div>
+        </div>
       </div>
 
       <div class="toggle-line">
@@ -1393,12 +1424,13 @@
       other: "🌸"
     };
 
+    /* Realistic, clean Hindi TTS presets (avoid extreme pitch distortion) */
     const VOICE_PRESETS = {
-      sweet_girl: { gender: "female", pitch: 1.28, rate: 0.96 },
-      little_girl: { gender: "female", pitch: 1.62, rate: 1.04 },
-      little_boy: { gender: "male", pitch: 1.48, rate: 1.05 },
-      soft_didi: { gender: "female", pitch: 1.12, rate: 0.92 },
-      normal_boy: { gender: "male", pitch: 0.96, rate: 0.96 }
+      sweet_girl: { gender: "female", pitch: 1.16, rate: 0.96 },
+      little_girl: { gender: "female", pitch: 1.32, rate: 1.00 },
+      little_boy: { gender: "male", pitch: 1.24, rate: 1.02 },
+      soft_didi: { gender: "female", pitch: 1.05, rate: 0.93 },
+      normal_boy: { gender: "male", pitch: 0.98, rate: 0.97 }
     };
 
     const TUNE_NOTES = {
@@ -1425,26 +1457,26 @@
     };
 
     const DEFAULT_REGULAR = [
-      { id: "r1", baseTime: "06:00", endTime: "06:30", shiftMins: 0, title: "Subah Uthna & Fresh Hona", category: "wake", voice: "Good morning Pika Boy! Subah ke 6 baj gaye hain, ab uth jao.", enabled: true },
-      { id: "r2", baseTime: "06:30", endTime: "", shiftMins: 0, title: "1 Glass Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", enabled: true },
-      { id: "r3", baseTime: "07:00", endTime: "09:30", shiftMins: 0, title: "Physics Padhna", category: "study", voice: "Ab Physics padhne ka time ho gaya hai.", enabled: true },
-      { id: "r4", baseTime: "09:30", endTime: "10:15", shiftMins: 0, title: "Subah Ka Nashta", category: "food", voice: "Ab nashta karne aur paani peene ka time hai.", enabled: true },
-      { id: "r5", baseTime: "10:15", endTime: "13:00", shiftMins: 0, title: "Chemistry Padhna", category: "study", voice: "Chalo ab Chemistry padhne ka time ho gaya hai.", enabled: true },
-      { id: "r6", baseTime: "13:00", endTime: "14:00", shiftMins: 0, title: "Dopahar Ka Khana", category: "food", voice: "Dopahar ka khana khane ka time ho gaya hai.", enabled: true },
-      { id: "r7", baseTime: "14:30", endTime: "", shiftMins: 0, title: "Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", enabled: true },
-      { id: "r8", baseTime: "16:00", endTime: "18:30", shiftMins: 0, title: "Biology Padhna", category: "study", voice: "Ab Biology padhne ka time ho gaya hai.", enabled: true },
-      { id: "r9", baseTime: "20:00", endTime: "20:45", shiftMins: 0, title: "Raat Ka Khana", category: "food", voice: "Dinner ka time ho gaya hai, khana kha lo.", enabled: true },
-      { id: "r10", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Din pura hua Pika Boy. Ab phone rakho aur so jao.", enabled: true }
+      { id: "r1", baseTime: "06:00", endTime: "06:30", shiftMins: 0, title: "Subah Uthna & Fresh Hona", category: "wake", voice: "Good morning Pika Boy! Subah ke 6 baj gaye hain, ab uth jao.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r2", baseTime: "06:30", endTime: "", shiftMins: 0, title: "1 Glass Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r3", baseTime: "07:00", endTime: "09:30", shiftMins: 0, title: "Physics Padhna", category: "study", voice: "Ab Physics padhne ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r4", baseTime: "09:30", endTime: "10:15", shiftMins: 0, title: "Subah Ka Nashta", category: "food", voice: "Ab nashta karne aur paani peene ka time hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r5", baseTime: "10:15", endTime: "13:00", shiftMins: 0, title: "Chemistry Padhna", category: "study", voice: "Chalo ab Chemistry padhne ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r6", baseTime: "13:00", endTime: "14:00", shiftMins: 0, title: "Dopahar Ka Khana", category: "food", voice: "Dopahar ka khana khane ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r7", baseTime: "14:30", endTime: "", shiftMins: 0, title: "Paani Peena", category: "water", voice: "Pika Boy, ek glass paani pee lo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r8", baseTime: "16:00", endTime: "18:30", shiftMins: 0, title: "Biology Padhna", category: "study", voice: "Ab Biology padhne ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r9", baseTime: "20:00", endTime: "20:45", shiftMins: 0, title: "Raat Ka Khana", category: "food", voice: "Dinner ka time ho gaya hai, khana kha lo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "r10", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Din pura hua Pika Boy. Ab phone rakho aur so jao.", customAudioKey: "", customAudioName: "", enabled: true }
     ];
 
     const DEFAULT_SUNDAY = [
-      { id: "su1", baseTime: "07:30", endTime: "08:15", shiftMins: 0, title: "Relaxed Wake Up & Fresh", category: "wake", voice: "Good morning Pika Boy! Aaj Sunday hai, aaram se uth jao.", enabled: true },
-      { id: "su2", baseTime: "08:30", endTime: "09:15", shiftMins: 0, title: "Nashta & Paani", category: "food", voice: "Nashta aur paani ka time ho gaya hai.", enabled: true },
-      { id: "su3", baseTime: "10:00", endTime: "12:30", shiftMins: 0, title: "Weekly Revision / Test", category: "study", voice: "Ab weekly revision karne ka time ho gaya hai.", enabled: true },
-      { id: "su4", baseTime: "13:00", endTime: "14:30", shiftMins: 0, title: "Lunch & Power Nap", category: "food", voice: "Dopahar ka khana kha lo aur thoda rest kar lo.", enabled: true },
-      { id: "su5", baseTime: "17:00", endTime: "19:00", shiftMins: 0, title: "Creative / Free Time", category: "other", voice: "Ab apna creative ya free time enjoy karo.", enabled: true },
-      { id: "su6", baseTime: "20:30", endTime: "21:15", shiftMins: 0, title: "Dinner & Next Week Plan", category: "food", voice: "Dinner kar lo aur kal ki taiyari kar lo.", enabled: true },
-      { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", enabled: true }
+      { id: "su1", baseTime: "07:30", endTime: "08:15", shiftMins: 0, title: "Relaxed Wake Up & Fresh", category: "wake", voice: "Good morning Pika Boy! Aaj Sunday hai, aaram se uth jao.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su2", baseTime: "08:30", endTime: "09:15", shiftMins: 0, title: "Nashta & Paani", category: "food", voice: "Nashta aur paani ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su3", baseTime: "10:00", endTime: "12:30", shiftMins: 0, title: "Weekly Revision / Test", category: "study", voice: "Ab weekly revision karne ka time ho gaya hai.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su4", baseTime: "13:00", endTime: "14:30", shiftMins: 0, title: "Lunch & Power Nap", category: "food", voice: "Dopahar ka khana kha lo aur thoda rest kar lo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su5", baseTime: "17:00", endTime: "19:00", shiftMins: 0, title: "Creative / Free Time", category: "other", voice: "Ab apna creative ya free time enjoy karo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su6", baseTime: "20:30", endTime: "21:15", shiftMins: 0, title: "Dinner & Next Week Plan", category: "food", voice: "Dinner kar lo aur kal ki taiyari kar lo.", customAudioKey: "", customAudioName: "", enabled: true },
+      { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", customAudioKey: "", customAudioName: "", enabled: true }
     ];
 
     let state = {
@@ -1465,8 +1497,7 @@
       lastStreakDate: "",
       soundSettings: {
         voicePreset: "sweet_girl",
-        customPitch: 1.30,
-        customSpeed: 0.96,
+        globalAudioName: "",
         tune: "chime"
       },
       activeSnooze: null,
@@ -1482,7 +1513,106 @@
     let lastSwipedAt = 0;
     let undoSnapshot = null;
     let undoTimer = null;
+    let activeHtmlAudio = null;
 
+    /* Temporary Modal Audio State while editing a slot */
+    let modalAudioDraft = {
+      key: "",
+      name: "",
+      pendingBase64: "",
+      pendingDataUrl: "",
+      cleared: false
+    };
+
+    /* ================= INDEXEDDB AUDIO STORAGE ================= */
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open("PikaDayAudioDB", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("clips")) {
+            db.createObjectStore("clips");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveClipToDB(key, dataUrl) {
+      try {
+        const db = await openAudioDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction("clips", "readwrite");
+          tx.objectStore("clips").put(dataUrl, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function getClipFromDB(key) {
+      if (!key) return null;
+      try {
+        const db = await openAudioDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction("clips", "readonly");
+          const req = tx.objectStore("clips").get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function deleteClipFromDB(key) {
+      if (!key) return;
+      try {
+        const db = await openAudioDB();
+        const tx = db.transaction("clips", "readwrite");
+        tx.objectStore("clips").delete(key);
+      } catch (e) {}
+    }
+
+    function stopHtmlAudio() {
+      if (activeHtmlAudio) {
+        try {
+          activeHtmlAudio.pause();
+          activeHtmlAudio.currentTime = 0;
+        } catch (e) {}
+        activeHtmlAudio = null;
+      }
+    }
+
+    async function playCustomAudioClip(key, loop = false) {
+      if (!key) return false;
+      stopHtmlAudio();
+
+      if (!loop && window.PikaNative && typeof window.PikaNative.previewCustomAudio === "function") {
+        try {
+          const ok = window.PikaNative.previewCustomAudio(key);
+          if (ok) return true;
+        } catch (e) {}
+      }
+
+      const dataUrl = await getClipFromDB(key);
+      if (!dataUrl) return false;
+
+      try {
+        activeHtmlAudio = new Audio(dataUrl);
+        activeHtmlAudio.loop = loop;
+        activeHtmlAudio.volume = 1.0;
+        await activeHtmlAudio.play();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /* ================= STATE & HELPERS ================= */
     function getTodayKey() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1506,17 +1636,11 @@
     }
 
     function getResolvedVoiceConfig() {
-      const s = state.soundSettings || { voicePreset: "sweet_girl", customPitch: 1.3, customSpeed: 0.96, tune: "chime" };
-      if (s.voicePreset === "custom") {
-        return {
-          gender: s.customPitch >= 1.15 ? "female" : "male",
-          pitch: Number(s.customPitch) || 1.3,
-          rate: Number(s.customSpeed) || 0.96,
-          tune: s.tune || "chime"
-        };
-      }
-      const p = VOICE_PRESETS[s.voicePreset] || VOICE_PRESETS.sweet_girl;
+      const s = state.soundSettings || { voicePreset: "sweet_girl", globalAudioName: "", tune: "chime" };
+      const presetKey = VOICE_PRESETS[s.voicePreset] ? s.voicePreset : "sweet_girl";
+      const p = VOICE_PRESETS[presetKey];
       return {
+        voicePreset: s.voicePreset || "sweet_girl",
         gender: p.gender,
         pitch: p.pitch,
         rate: p.rate,
@@ -1537,7 +1661,7 @@
             state.profiles = p.profiles;
             state.activeProfile = p.activeProfile || "regular";
           } else if (Array.isArray(p.tasks) && p.tasks.length) {
-            state.profiles.regular = p.tasks.map(t => ({ endTime: "", ...t }));
+            state.profiles.regular = p.tasks.map(t => ({ endTime: "", customAudioKey: "", customAudioName: "", ...t }));
           }
           state.waterGoal = p.waterGoal || 8;
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
@@ -1545,6 +1669,10 @@
           state.lastStreakDate = p.lastStreakDate || "";
           if (p.soundSettings) {
             state.soundSettings = { ...state.soundSettings, ...p.soundSettings };
+            // Migrate old "custom" slider preset cleanly
+            if (state.soundSettings.voicePreset === "custom") {
+              state.soundSettings.voicePreset = state.soundSettings.globalAudioName ? "custom_file" : "sweet_girl";
+            }
           }
 
           if (state.lastStreakDate && state.lastStreakDate !== getTodayKey() && state.lastStreakDate !== getYesterdayKey()) {
@@ -1583,25 +1711,25 @@
       document.getElementById("waterGoalInput").value = state.waterGoal;
       document.getElementById("voicePresetSelect").value = s.voicePreset || "sweet_girl";
       document.getElementById("tunePresetSelect").value = s.tune || "chime";
-      document.getElementById("pitchSlider").value = s.customPitch || 1.30;
-      document.getElementById("speedSlider").value = s.customSpeed || 0.96;
-      document.getElementById("pitchValText").textContent = Number(s.customPitch || 1.30).toFixed(2);
-      document.getElementById("speedValText").textContent = Number(s.customSpeed || 0.96).toFixed(2) + "x";
-      document.getElementById("customVoiceBox").classList.toggle("hidden", s.voicePreset !== "custom");
+
+      const isCustomFile = s.voicePreset === "custom_file";
+      document.getElementById("globalAudioBox").classList.toggle("hidden", !isCustomFile);
+
+      const hasFile = Boolean(s.globalAudioName);
+      document.getElementById("globalAudioStatus").textContent = hasFile
+        ? `✅ File: ${s.globalAudioName}`
+        : "Koi audio file select nahi hai";
+      document.getElementById("btnPlayGlobalAudio").style.display = hasFile ? "inline-block" : "none";
+      document.getElementById("btnClearGlobalAudio").style.display = hasFile ? "inline-block" : "none";
     }
 
     function onVoicePresetChange() {
       state.soundSettings.voicePreset = document.getElementById("voicePresetSelect").value;
       syncSoundControlsUI();
       saveState();
-      previewVoiceOnly();
-    }
-
-    function onCustomSliderChange() {
-      state.soundSettings.customPitch = parseFloat(document.getElementById("pitchSlider").value);
-      state.soundSettings.customSpeed = parseFloat(document.getElementById("speedSlider").value);
-      syncSoundControlsUI();
-      saveState();
+      if (state.soundSettings.voicePreset !== "custom_file") {
+        previewVoiceOnly();
+      }
     }
 
     function onTuneChange() {
@@ -1610,9 +1738,122 @@
       previewTuneOnly();
     }
 
-    function previewVoiceOnly() {
-      const sample = "Pika Boy, ab paani peene aur padhai karne ka time ho gaya hai!";
-      speak(sample);
+    /* Global Custom Audio File Import */
+    function triggerGlobalAudioPick() {
+      document.getElementById("globalAudioFileInput").value = "";
+      document.getElementById("globalAudioFileInput").click();
+    }
+
+    function handleGlobalAudioUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        alert("Please 8 MB se chhoti audio file chunein.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        await saveClipToDB("global_custom", dataUrl);
+        if (window.PikaNative && typeof window.PikaNative.saveCustomAudioFile === "function") {
+          try { window.PikaNative.saveCustomAudioFile("global_custom", base64); } catch (err) {}
+        }
+        state.soundSettings.globalAudioName = file.name;
+        state.soundSettings.voicePreset = "custom_file";
+        syncSoundControlsUI();
+        saveState();
+        previewGlobalCustomAudio();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function previewGlobalCustomAudio() {
+      const played = await playCustomAudioClip("global_custom", false);
+      if (!played) {
+        alert("Pehle audio file import karein.");
+      }
+    }
+
+    async function clearGlobalCustomAudio() {
+      await deleteClipFromDB("global_custom");
+      if (window.PikaNative && typeof window.PikaNative.deleteCustomAudioFile === "function") {
+        try { window.PikaNative.deleteCustomAudioFile("global_custom"); } catch (e) {}
+      }
+      state.soundSettings.globalAudioName = "";
+      syncSoundControlsUI();
+      saveState();
+    }
+
+    /* Per-Slot Custom Audio File Import (Inside Modal) */
+    function triggerSlotAudioPick() {
+      document.getElementById("slotAudioFileInput").value = "";
+      document.getElementById("slotAudioFileInput").click();
+    }
+
+    function handleSlotAudioUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        alert("Please 8 MB se chhoti audio file chunein.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        if (!modalAudioDraft.key) {
+          modalAudioDraft.key = "slot_" + Date.now();
+        }
+        modalAudioDraft.name = file.name;
+        modalAudioDraft.pendingDataUrl = dataUrl;
+        modalAudioDraft.pendingBase64 = base64;
+        modalAudioDraft.cleared = false;
+        updateModalAudioUI();
+        previewModalSlotAudio();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateModalAudioUI() {
+      const hasAudio = Boolean(modalAudioDraft.name && !modalAudioDraft.cleared);
+      document.getElementById("slotAudioStatus").textContent = hasAudio
+        ? `✅ Attached: ${modalAudioDraft.name}`
+        : "Default Voice (Koi file attached nahi)";
+      document.getElementById("btnPlaySlotAudio").style.display = hasAudio ? "inline-block" : "none";
+      document.getElementById("btnClearSlotAudio").style.display = hasAudio ? "inline-block" : "none";
+    }
+
+    async function previewModalSlotAudio() {
+      stopHtmlAudio();
+      if (modalAudioDraft.pendingDataUrl) {
+        try {
+          activeHtmlAudio = new Audio(modalAudioDraft.pendingDataUrl);
+          activeHtmlAudio.volume = 1.0;
+          await activeHtmlAudio.play();
+        } catch (e) {}
+        return;
+      }
+      if (modalAudioDraft.key && !modalAudioDraft.cleared) {
+        await playCustomAudioClip(modalAudioDraft.key, false);
+      }
+    }
+
+    function clearModalSlotAudio() {
+      stopHtmlAudio();
+      modalAudioDraft.name = "";
+      modalAudioDraft.pendingBase64 = "";
+      modalAudioDraft.pendingDataUrl = "";
+      modalAudioDraft.cleared = true;
+      updateModalAudioUI();
+    }
+
+    async function previewVoiceOnly() {
+      if (state.soundSettings.voicePreset === "custom_file" && state.soundSettings.globalAudioName) {
+        await previewGlobalCustomAudio();
+        return;
+      }
+      speak("Pika Boy, ab paani peene aur padhai karne ka time ho gaya hai!");
     }
 
     function previewTuneOnly() {
@@ -1660,6 +1901,7 @@
               title: t.title,
               category: t.category,
               voice: t.voice,
+              customAudioKey: t.customAudioKey || "",
               endTime: t.endTime || "",
               shiftMins: t.shiftMins || 0,
               baseTime: t.baseTime,
@@ -1845,7 +2087,7 @@
       const el = document.getElementById("voiceDiagText");
       if (!el) return;
       if (window.PikaNative && typeof window.PikaNative.speak === "function") {
-        el.textContent = "✅ Native Background Alarm & Voice Service Active (Lock-Screen Ready)";
+        el.textContent = "✅ Native Hindi Voice & Custom Audio File Engine Active";
         return;
       }
       if (!("speechSynthesis" in window)) {
@@ -1926,7 +2168,8 @@
         const u = new SpeechSynthesisUtterance(text);
         const voices = window.speechSynthesis.getVoices();
         if (voices && voices.length > 0) {
-          const hiVoices = voices.filter(v => v.lang.toLowerCase().includes("hi") || v.lang.toLowerCase().includes("in"));
+          // Strictly filter Hindi ("hi") first so English-India ("en-IN") doesn't mangle Hindi words
+          const hiVoices = voices.filter(v => v.lang.toLowerCase().startsWith("hi"));
           const pool = hiVoices.length ? hiVoices : voices;
           let chosen = pool[0];
           if (cfg.gender === "female") {
@@ -1947,7 +2190,7 @@
     }
 
     /* Alarm Overlay */
-    function openAlarm(task, timeStr, isAlreadyRingingInNativeService = false) {
+    async function openAlarm(task, timeStr, isAlreadyRingingInNativeService = false) {
       activeAlarmTask = task;
       document.getElementById("alarmEmoji").textContent = ICONS[task.category] || "⏰";
       const endStr = task.endTime ? ` – ${format12(getEffEndTime(task))}` : "";
@@ -1959,8 +2202,9 @@
 
       clearInterval(alarmLoop);
       alarmLoop = null;
+      stopHtmlAudio();
 
-      // If running inside APK and not yet started by AlarmService, hand off to Native AlarmService
+      // Native APK mode: AlarmService handles audio/TTS in background & lock screen
       if (window.PikaNative && typeof window.PikaNative.startNativeAlarm === "function") {
         if (!isAlreadyRingingInNativeService) {
           try {
@@ -1969,6 +2213,7 @@
               title: task.title,
               category: task.category || "other",
               voice: line,
+              customAudioKey: task.customAudioKey || "",
               endTime: task.endTime || "",
               effTime: timeStr
             }));
@@ -1977,8 +2222,18 @@
         return;
       }
 
-      // Browser Fallback Loop
+      // Browser mode: Check slot custom audio -> global custom audio -> tune + TTS
       if (navigator.vibrate) navigator.vibrate([350, 180, 350, 180, 500]);
+
+      if (task.customAudioKey) {
+        const ok = await playCustomAudioClip(task.customAudioKey, true);
+        if (ok) return;
+      }
+      if (state.soundSettings.voicePreset === "custom_file" && state.soundSettings.globalAudioName) {
+        const ok = await playCustomAudioClip("global_custom", true);
+        if (ok) return;
+      }
+
       playChime();
       setTimeout(() => speak(line), 850);
 
@@ -1992,6 +2247,7 @@
     function stopAlarm() {
       clearInterval(alarmLoop);
       alarmLoop = null;
+      stopHtmlAudio();
       if (window.PikaNative && typeof window.PikaNative.stopAlarm === "function") {
         try { window.PikaNative.stopAlarm(); } catch (e) {}
       }
@@ -2043,6 +2299,7 @@
         title: activeAlarmTask.title,
         category: activeAlarmTask.category,
         voice: activeAlarmTask.voice,
+        customAudioKey: activeAlarmTask.customAudioKey || "",
         endTime: activeAlarmTask.endTime || "",
         targetTimestamp: Date.now() + mins * 60 * 1000
       };
@@ -2480,6 +2737,7 @@
 
     /* Edit / Add Modal */
     function openModal(id = null) {
+      stopHtmlAudio();
       const delBtn = document.getElementById("btnDelete");
       const tasks = getCurrentTasks();
       if (id) {
@@ -2493,6 +2751,13 @@
         document.getElementById("inpCategory").value = t.category;
         document.getElementById("inpVoice").value = t.voice || "";
         document.getElementById("inpEnabled").checked = t.enabled;
+        modalAudioDraft = {
+          key: t.customAudioKey || "",
+          name: t.customAudioName || "",
+          pendingBase64: "",
+          pendingDataUrl: "",
+          cleared: false
+        };
         delBtn.style.display = "block";
       } else {
         document.getElementById("modalHeading").textContent = "Naya Slot Add Karein ✦";
@@ -2503,12 +2768,21 @@
         document.getElementById("inpCategory").value = "study";
         document.getElementById("inpVoice").value = "";
         document.getElementById("inpEnabled").checked = true;
+        modalAudioDraft = {
+          key: "",
+          name: "",
+          pendingBase64: "",
+          pendingDataUrl: "",
+          cleared: false
+        };
         delBtn.style.display = "none";
       }
+      updateModalAudioUI();
       document.getElementById("slotModal").classList.remove("hidden");
     }
 
     function closeModal() {
+      stopHtmlAudio();
       document.getElementById("slotModal").classList.add("hidden");
     }
 
@@ -2516,7 +2790,8 @@
       if (e.target.id === "slotModal") closeModal();
     }
 
-    function saveSlot() {
+    async function saveSlot() {
+      stopHtmlAudio();
       const id = document.getElementById("editId").value;
       const baseTime = document.getElementById("inpTime").value;
       const endTime = document.getElementById("inpEndTime").value;
@@ -2526,6 +2801,21 @@
       const enabled = document.getElementById("inpEnabled").checked;
 
       if (!baseTime || !title) return;
+
+      let finalAudioKey = modalAudioDraft.cleared ? "" : modalAudioDraft.key;
+      let finalAudioName = modalAudioDraft.cleared ? "" : modalAudioDraft.name;
+
+      if (modalAudioDraft.cleared && modalAudioDraft.key) {
+        await deleteClipFromDB(modalAudioDraft.key);
+        if (window.PikaNative && typeof window.PikaNative.deleteCustomAudioFile === "function") {
+          try { window.PikaNative.deleteCustomAudioFile(modalAudioDraft.key); } catch (e) {}
+        }
+      } else if (modalAudioDraft.pendingDataUrl && finalAudioKey) {
+        await saveClipToDB(finalAudioKey, modalAudioDraft.pendingDataUrl);
+        if (window.PikaNative && typeof window.PikaNative.saveCustomAudioFile === "function") {
+          try { window.PikaNative.saveCustomAudioFile(finalAudioKey, modalAudioDraft.pendingBase64); } catch (e) {}
+        }
+      }
 
       const tasks = getCurrentTasks();
       if (id) {
@@ -2537,6 +2827,8 @@
           t.title = title;
           t.category = category;
           t.voice = voice || `Pika Boy, ab ${title} ka time ho gaya hai.`;
+          t.customAudioKey = finalAudioKey;
+          t.customAudioName = finalAudioName;
           t.enabled = enabled;
         }
       } else {
@@ -2548,6 +2840,8 @@
           title,
           category,
           voice: voice || `Pika Boy, ab ${title} ka time ho gaya hai.`,
+          customAudioKey: finalAudioKey,
+          customAudioName: finalAudioName,
           enabled
         });
       }
@@ -2557,9 +2851,17 @@
       renderHome();
     }
 
-    function deleteSlot() {
+    async function deleteSlot() {
+      stopHtmlAudio();
       const id = document.getElementById("editId").value;
       if (!id) return;
+      const target = getCurrentTasks().find(t => t.id === id);
+      if (target && target.customAudioKey) {
+        await deleteClipFromDB(target.customAudioKey);
+        if (window.PikaNative && typeof window.PikaNative.deleteCustomAudioFile === "function") {
+          try { window.PikaNative.deleteCustomAudioFile(target.customAudioKey); } catch (e) {}
+        }
+      }
       state.profiles[state.activeProfile] = getCurrentTasks().filter(t => t.id !== id);
       state.completedByProfile[state.activeProfile] = getCurrentCompleted().filter(cid => cid !== id);
       saveState();
