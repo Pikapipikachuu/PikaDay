@@ -299,7 +299,7 @@
       flex-direction: column;
     }
 
-    /* Swipe-Right Wrapper */
+    /* Swipe-Right Wrapper (Shared by Timetable & Daily Work) */
     .swipe-wrapper {
       position: relative;
       overflow: hidden;
@@ -524,11 +524,11 @@
       cursor: pointer;
     }
 
-    /* ================= DAILY WORK (BATCH BACKLOG) CARDS ================= */
+    /* ================= DAILY WORK (BATCH -> SUBJECT -> CHAPTER CARDS) ================= */
     .batch-list {
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 14px;
     }
 
     .batch-card {
@@ -549,7 +549,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 12px;
+      padding: 10px 12px;
       background: var(--batch-bg, #EFE6FA);
       border-bottom: 1.5px dashed #E4D2C7;
       gap: 8px;
@@ -570,7 +570,7 @@
 
     .batch-name {
       font-family: "Patrick Hand", "Quicksand", sans-serif;
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -580,18 +580,18 @@
     .batch-count-pill {
       font-size: 0.68rem;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       padding: 2px 8px;
       border-radius: 999px;
       flex-shrink: 0;
     }
 
     .batch-quick-add {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid rgba(0, 0, 0, 0.08);
       color: inherit;
       border-radius: 10px;
-      padding: 4px 9px;
+      padding: 4px 10px;
       font-family: inherit;
       font-size: 0.74rem;
       font-weight: 700;
@@ -599,18 +599,92 @@
       flex-shrink: 0;
     }
 
+    /* Subject Sub-Header inside Batch Card */
+    .subject-group {
+      border-bottom: 1.5px dashed #E6D7CC;
+    }
+
+    .subject-group:last-child {
+      border-bottom: none;
+    }
+
+    .subject-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: #FAF3EE;
+      border-bottom: 1px dashed #EDE0D7;
+      gap: 8px;
+    }
+
+    .subject-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .subject-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5C4742;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subject-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sub-add-ch {
+      background: #FFFFFF;
+      border: 1px solid #E3D3C8;
+      color: #6A554E;
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-del-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #B39E96;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sub-del-btn:active {
+      background: var(--blush-soft);
+      color: #B85C5C;
+    }
+
+    /* Chapter / Lecture Row inside Subject */
     .work-row {
+      position: relative;
+      z-index: 2;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 9px;
-      padding: 11px 11px;
-      border-bottom: 1px dashed #EFE4DC;
+      padding: 10px 11px 10px 13px;
       background: var(--paper);
-    }
-
-    .work-row:last-child {
-      border-bottom: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      touch-action: pan-y;
     }
 
     .work-row.is-done .work-text-wrap {
@@ -628,7 +702,7 @@
     }
 
     .work-title {
-      font-size: 0.89rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--text);
       line-height: 1.32;
@@ -647,7 +721,7 @@
       font-weight: 700;
       background: #F6EFEA;
       color: #7D645D;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 8px;
     }
 
@@ -789,7 +863,6 @@
       transform: translateX(0);
     }
 
-    /* Cozy Brand Header Card inside Drawer */
     .drawer-brand-card {
       background: var(--paper);
       border: 1.5px solid var(--border);
@@ -872,7 +945,6 @@
       border-radius: 999px;
     }
 
-    /* Profile Switcher Card inside Drawer */
     .profile-box {
       background: var(--paper);
       border: 1.5px dashed var(--stitch);
@@ -1557,7 +1629,7 @@
       </div>
     </section>
 
-    <!-- PAGE 2: DAILY WORK (BATCH-WISE LECTURE & BACKLOG TRACKER) -->
+    <!-- PAGE 2: DAILY WORK (BATCH -> SUBJECT -> CHAPTER TRACKER) -->
     <section class="page" id="page-dailywork">
       <div class="mini-cards">
         <div class="mini-card work-left-card">
@@ -1689,9 +1761,9 @@
 
   </main>
 
-  <!-- Undo Toast for Swipe Delete -->
+  <!-- Undo Toast for Swipe / Subject Delete -->
   <div class="undo-toast hidden" id="undoToast">
-    <span>Slot hata diya</span>
+    <span id="undoToastMsg">Slot hata diya</span>
     <button onclick="undoDelete()">Undo</button>
   </div>
 
@@ -1795,7 +1867,7 @@
     </div>
   </div>
 
-  <!-- EDIT / ADD DAILY WORK MODAL -->
+  <!-- EDIT / ADD DAILY WORK MODAL (Batch -> Subject -> Chapter) -->
   <div class="modal-backdrop hidden" id="workModal" onclick="handleWorkModalBackdrop(event)">
     <div class="sheet">
       <div class="sheet-head">
@@ -1812,8 +1884,21 @@
       </div>
 
       <div class="field">
+        <label>Subject (Naya subject likho ya list se chuno)</label>
+        <input type="text" id="inpWorkSubject" list="subjectSuggestions" placeholder="Jaise: Zoology / Botany / OC / Physics" />
+        <datalist id="subjectSuggestions">
+          <option value="Zoology"></option>
+          <option value="Botany"></option>
+          <option value="Organic Chemistry (OC)"></option>
+          <option value="Physical Chemistry"></option>
+          <option value="Inorganic Chemistry"></option>
+          <option value="Physics"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
         <label>Chapter / Kya Karna Hai</label>
-        <input type="text" id="inpWorkTitle" placeholder="Jaise: Zoology ke current Ch. ka lec" />
+        <input type="text" id="inpWorkTitle" placeholder="Jaise: Current Ch. ke lec lena hai" />
       </div>
 
       <div class="field">
@@ -1893,14 +1978,14 @@
     ];
 
     const DEFAULT_DAILY_WORK = [
-      { id: "dw1", batch: "Offline Batch", title: "Zoology ke current Ch. ka lec", remaining: 3, done: false },
-      { id: "dw2", batch: "Offline Batch", title: "Botany ke current Ch. ke lec", remaining: 3, done: false },
-      { id: "dw3", batch: "Yakeen 3.0", title: "Zoology ke current Ch. ke lec", remaining: 1, done: false },
-      { id: "dw4", batch: "Yakeen 3.0", title: "OC ke current Ch. ke lec", remaining: 2, done: false },
-      { id: "dw5", batch: "Arjuna 2.0", title: "Current Ch. ke lec", remaining: 3, done: false },
-      { id: "dw6", batch: "Yakeen 2.0", title: "OC ke current Ch. ke lec", remaining: 0, done: true },
-      { id: "dw7", batch: "Yakeen 1.0", title: "Zoology ke current Ch. ke lec", remaining: 0, done: true },
-      { id: "dw8", batch: "Yakeen 1.0", title: "Botany ke current Ch. ka lec", remaining: 0, done: true }
+      { id: "dw1", batch: "Offline Batch", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
+      { id: "dw2", batch: "Offline Batch", subject: "Botany", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
+      { id: "dw3", batch: "Yakeen 3.0", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 1, done: false },
+      { id: "dw4", batch: "Yakeen 3.0", subject: "Organic Chemistry (OC)", title: "Current Ch. ke lec lena hai", remaining: 2, done: false },
+      { id: "dw5", batch: "Arjuna 2.0", subject: "Physics", title: "Current Ch. ke lec lena hai", remaining: 3, done: false },
+      { id: "dw6", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "Current Ch. ke lec lena hai", remaining: 0, done: true },
+      { id: "dw7", batch: "Yakeen 1.0", subject: "Zoology", title: "Current Ch. ke lec lena hai", remaining: 0, done: true },
+      { id: "dw8", batch: "Yakeen 1.0", subject: "Botany", title: "Current Ch. ke lec lena hai", remaining: 0, done: true }
     ];
 
     let state = {
@@ -2059,6 +2144,27 @@
       return state.completedByProfile[state.activeProfile];
     }
 
+    function inferSubjectFromTitle(title) {
+      const t = (title || "").toLowerCase();
+      if (t.includes("zoology")) return "Zoology";
+      if (t.includes("botany")) return "Botany";
+      if (t.includes("organic") || /\boc\b/.test(t)) return "Organic Chemistry (OC)";
+      if (t.includes("physical") || /\bpc\b/.test(t)) return "Physical Chemistry";
+      if (t.includes("inorganic") || /\bioc\b/.test(t)) return "Inorganic Chemistry";
+      if (t.includes("physics")) return "Physics";
+      if (t.includes("chem")) return "Chemistry";
+      return "General";
+    }
+
+    function getSubjectIcon(sub) {
+      const s = (sub || "").toLowerCase();
+      if (s.includes("zoo")) return "🧬";
+      if (s.includes("bot")) return "🌿";
+      if (s.includes("chem") || s.includes("oc") || s.includes("pc") || s.includes("ioc")) return "🧪";
+      if (s.includes("phy")) return "⚡";
+      return "📖";
+    }
+
     function getResolvedVoiceConfig() {
       const s = state.soundSettings || { voicePreset: "sweet_girl", globalAudioName: "", tune: "chime" };
       const presetKey = VOICE_PRESETS[s.voicePreset] ? s.voicePreset : "sweet_girl";
@@ -2088,7 +2194,10 @@
             state.profiles.regular = p.tasks.map(t => ({ endTime: "", customAudioKey: "", customAudioName: "", ...t }));
           }
           if (Array.isArray(p.dailyWork)) {
-            state.dailyWork = p.dailyWork;
+            state.dailyWork = p.dailyWork.map(item => ({
+              ...item,
+              subject: (item.subject && item.subject.trim()) ? item.subject.trim() : inferSubjectFromTitle(item.title)
+            }));
           }
           state.waterGoal = p.waterGoal || 8;
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
@@ -2502,25 +2611,34 @@
       closeDrawer();
     }
 
-    /* ================= DAILY WORK (BATCH BACKLOG) LOGIC ================= */
+    /* ================= DAILY WORK (BATCH -> SUBJECT -> CHAPTER) LOGIC ================= */
     function renderDailyWork() {
       const items = state.dailyWork || [];
       const totalLec = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
       const doneItems = items.filter(it => it.done).length;
 
-      // Group by batch preserving order
-      const groups = {};
+      // Group: Batch -> Subject -> Chapters
+      const batchMap = {};
       const batchOrder = [];
+
       items.forEach(it => {
-        const b = (it.batch || "General").trim();
-        if (!groups[b]) {
-          groups[b] = [];
-          batchOrder.push(b);
+        const bName = (it.batch || "General").trim();
+        const sName = (it.subject && it.subject.trim()) ? it.subject.trim() : inferSubjectFromTitle(it.title);
+
+        if (!batchMap[bName]) {
+          batchMap[bName] = { subjects: {}, subjectOrder: [], items: [] };
+          batchOrder.push(bName);
         }
-        groups[b].push(it);
+        batchMap[bName].items.push(it);
+
+        if (!batchMap[bName].subjects[sName]) {
+          batchMap[bName].subjects[sName] = [];
+          batchMap[bName].subjectOrder.push(sName);
+        }
+        batchMap[bName].subjects[sName].push(it);
       });
 
-      const activeBatchCount = batchOrder.filter(b => groups[b].some(x => !x.done)).length;
+      const activeBatchCount = batchOrder.filter(b => batchMap[b].items.some(x => !x.done)).length;
 
       document.getElementById("workLeftCount").textContent = `${totalLec} lec`;
       document.getElementById("workActiveBatches").textContent = `${activeBatchCount} ${activeBatchCount === 1 ? "batch" : "batches"} active`;
@@ -2531,13 +2649,13 @@
       listEl.innerHTML = "";
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty-work-box">Abhi koi Daily Work nahi hai 🌿<br/>Upar <b>+ Work</b> dabakar apna batch aur chapter add karo!</div>`;
+        listEl.innerHTML = `<div class="empty-work-box">Abhi koi Daily Work nahi hai 🌿<br/>Upar <b>+ Work</b> dabakar apna batch, subject aur chapter add karo!</div>`;
         return;
       }
 
       batchOrder.forEach(batchName => {
-        const batchItems = groups[batchName];
-        const batchLecLeft = batchItems.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
+        const bGroup = batchMap[batchName];
+        const batchLecLeft = bGroup.items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
 
         const card = document.createElement("div");
         card.className = "batch-card";
@@ -2552,34 +2670,96 @@
             <span class="batch-name">${escapeHtml(batchName)}</span>
             <span class="batch-count-pill">${batchLecLeft > 0 ? `${batchLecLeft} lec bache` : "All Done ♡"}</span>
           </div>
-          <button class="batch-quick-add" onclick="openWorkModal(null, '${escapeAttr(batchName)}')">+ Add</button>
+          <button class="batch-quick-add" onclick="openWorkModal(null, '${escapeAttr(batchName)}', '')">+ Add</button>
         `;
         inner.appendChild(head);
 
-        batchItems.forEach(it => {
-          const row = document.createElement("div");
-          row.className = `work-row ${it.done ? "is-done" : ""}`;
+        bGroup.subjectOrder.forEach(subName => {
+          const subItems = bGroup.subjects[subName];
+          const subWrap = document.createElement("div");
+          subWrap.className = "subject-group";
 
-          const rem = Math.max(0, Number(it.remaining) || 0);
-          const badgeText = it.done
-            ? "Completed ✓"
-            : (rem > 0 ? `${rem} lec bache` : "Pending");
-
-          row.innerHTML = `
-            <button class="check-circle ${it.done ? "checked" : ""}" aria-label="Toggle work done" onclick="toggleWorkDone('${it.id}')">✓</button>
-            <div class="work-text-wrap" onclick="openWorkModal('${it.id}')">
-              <div class="work-title">${escapeHtml(it.title)}</div>
-              <div class="work-meta">
-                <span class="lec-badge ${it.done ? "done" : ""}">${badgeText}</span>
-              </div>
+          const subHead = document.createElement("div");
+          subHead.className = "subject-head";
+          subHead.innerHTML = `
+            <div class="subject-name-wrap">
+              <span class="subject-pill">${getSubjectIcon(subName)} ${escapeHtml(subName)}</span>
             </div>
-            <div class="work-controls">
-              <button class="step-btn minus" title="1 lecture complete" onclick="adjustWorkCount('${it.id}', -1)">-1</button>
-              <button class="step-btn" title="1 lecture add" onclick="adjustWorkCount('${it.id}', 1)">+1</button>
-              <button class="send-slot-btn" title="Timetable me daalein" onclick="sendWorkToTimetable('${it.id}')">📅</button>
+            <div class="subject-actions">
+              <button class="sub-add-ch" title="Is subject me chapter add karein" onclick="openWorkModal(null, '${escapeAttr(batchName)}', '${escapeAttr(subName)}')">+ Ch</button>
+              <button class="sub-del-btn" title="Subject hatayein" onclick="removeSubjectGroup('${escapeAttr(batchName)}', '${escapeAttr(subName)}')">✕</button>
             </div>
           `;
-          inner.appendChild(row);
+          subWrap.appendChild(subHead);
+
+          subItems.forEach(it => {
+            const swipeWrap = document.createElement("div");
+            swipeWrap.className = "swipe-wrapper";
+
+            const bg = document.createElement("div");
+            bg.className = "swipe-delete-bg";
+            bg.innerHTML = "🗑️ Delete";
+
+            const row = document.createElement("div");
+            row.className = `work-row ${it.done ? "is-done" : ""}`;
+
+            const rem = Math.max(0, Number(it.remaining) || 0);
+            const badgeText = it.done
+              ? "Completed ✓"
+              : (rem > 0 ? `${rem} lec bache hain` : "Pending");
+
+            row.innerHTML = `
+              <button class="check-circle ${it.done ? "checked" : ""}" aria-label="Toggle work done">✓</button>
+              <div class="work-text-wrap">
+                <div class="work-title">${escapeHtml(it.title)}</div>
+                <div class="work-meta">
+                  <span class="lec-badge ${it.done ? "done" : ""}">${badgeText}</span>
+                </div>
+              </div>
+              <div class="work-controls">
+                <button class="step-btn minus" title="1 lecture complete">-1</button>
+                <button class="step-btn plus" title="1 lecture add">+1</button>
+                <button class="send-slot-btn" title="Timetable me daalein">📅</button>
+              </div>
+            `;
+
+            row.querySelector(".check-circle").addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (Date.now() - lastSwipedAt < 300) return;
+              toggleWorkDone(it.id);
+            });
+
+            row.querySelector(".work-text-wrap").addEventListener("click", () => {
+              if (Date.now() - lastSwipedAt < 300) return;
+              openWorkModal(it.id);
+            });
+
+            row.querySelector(".step-btn.minus").addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (Date.now() - lastSwipedAt < 300) return;
+              adjustWorkCount(it.id, -1);
+            });
+
+            row.querySelector(".step-btn.plus").addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (Date.now() - lastSwipedAt < 300) return;
+              adjustWorkCount(it.id, 1);
+            });
+
+            row.querySelector(".send-slot-btn").addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (Date.now() - lastSwipedAt < 300) return;
+              sendWorkToTimetable(it.id);
+            });
+
+            attachSwipeRight(swipeWrap, row, bg, () => removeWorkItemBySwipe(it.id));
+
+            swipeWrap.appendChild(bg);
+            swipeWrap.appendChild(row);
+            subWrap.appendChild(swipeWrap);
+          });
+
+          inner.appendChild(subWrap);
         });
 
         card.appendChild(inner);
@@ -2624,9 +2804,56 @@
       renderDailyWork();
     }
 
+    function removeWorkItemBySwipe(id) {
+      const list = state.dailyWork || [];
+      const idx = list.findIndex(x => x.id === id);
+      if (idx === -1) return;
+
+      const removed = list[idx];
+      undoSnapshot = {
+        type: "work_item",
+        index: idx,
+        item: removed
+      };
+
+      state.dailyWork.splice(idx, 1);
+      saveState();
+      renderDailyWork();
+      showUndoToast("Chapter hata diya");
+    }
+
+    function removeSubjectGroup(batchName, subName) {
+      const list = state.dailyWork || [];
+      const kept = [];
+      const removedEntries = [];
+
+      list.forEach((it, idx) => {
+        const b = (it.batch || "General").trim();
+        const s = (it.subject && it.subject.trim()) ? it.subject.trim() : inferSubjectFromTitle(it.title);
+        if (b === batchName && s === subName) {
+          removedEntries.push({ index: idx, item: it });
+        } else {
+          kept.push(it);
+        }
+      });
+
+      if (!removedEntries.length) return;
+
+      undoSnapshot = {
+        type: "work_subject",
+        entries: removedEntries
+      };
+
+      state.dailyWork = kept;
+      saveState();
+      renderDailyWork();
+      showUndoToast(`${subName} hata diya`);
+    }
+
     function sendWorkToTimetable(id) {
       const item = (state.dailyWork || []).find(x => x.id === id);
       if (!item) return;
+      const sub = item.subject || inferSubjectFromTitle(item.title);
       switchPage("home");
       openModal();
 
@@ -2634,12 +2861,12 @@
       const nextMins = Math.ceil((now.getHours() * 60 + now.getMinutes() + 10) / 15) * 15;
       document.getElementById("inpTime").value = fromMins(nextMins);
       document.getElementById("inpEndTime").value = fromMins(nextMins + 90);
-      document.getElementById("inpTitle").value = `${item.batch}: ${item.title}`;
+      document.getElementById("inpTitle").value = `${sub} (${item.batch}): ${item.title}`;
       document.getElementById("inpCategory").value = "study";
-      document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} ka ${item.title} karne ka time ho gaya hai.`;
+      document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} me ${sub} ka ${item.title} karne ka time ho gaya hai.`;
     }
 
-    function openWorkModal(id = null, presetBatch = "") {
+    function openWorkModal(id = null, presetBatch = "", presetSubject = "") {
       const dl = document.getElementById("batchSuggestions");
       const uniqueBatches = [...new Set((state.dailyWork || []).map(x => x.batch).filter(Boolean))];
       dl.innerHTML = uniqueBatches.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
@@ -2651,6 +2878,7 @@
         document.getElementById("workModalHeading").textContent = "Work Edit Karein ✎";
         document.getElementById("editWorkId").value = it.id;
         document.getElementById("inpWorkBatch").value = it.batch;
+        document.getElementById("inpWorkSubject").value = it.subject || inferSubjectFromTitle(it.title);
         document.getElementById("inpWorkTitle").value = it.title;
         document.getElementById("inpWorkRemaining").value = it.remaining;
         delBtn.style.display = "block";
@@ -2658,8 +2886,9 @@
         document.getElementById("workModalHeading").textContent = "Naya Work Add Karein 📝";
         document.getElementById("editWorkId").value = "";
         document.getElementById("inpWorkBatch").value = presetBatch || (uniqueBatches[0] || "Offline Batch");
-        document.getElementById("inpWorkTitle").value = "";
-        document.getElementById("inpWorkRemaining").value = 2;
+        document.getElementById("inpWorkSubject").value = presetSubject || "";
+        document.getElementById("inpWorkTitle").value = "Current Ch. ke lec lena hai";
+        document.getElementById("inpWorkRemaining").value = 3;
         delBtn.style.display = "none";
       }
       document.getElementById("workModal").classList.remove("hidden");
@@ -2676,6 +2905,7 @@
     function saveWorkItem() {
       const id = document.getElementById("editWorkId").value;
       const batch = document.getElementById("inpWorkBatch").value.trim() || "General";
+      const subject = document.getElementById("inpWorkSubject").value.trim() || "General";
       const title = document.getElementById("inpWorkTitle").value.trim();
       const remaining = Math.max(0, parseInt(document.getElementById("inpWorkRemaining").value, 10) || 0);
 
@@ -2686,6 +2916,7 @@
         const it = state.dailyWork.find(x => x.id === id);
         if (it) {
           it.batch = batch;
+          it.subject = subject;
           it.title = title;
           it.remaining = remaining;
           if (remaining > 0) it.done = false;
@@ -2694,6 +2925,7 @@
         state.dailyWork.push({
           id: "dw_" + Date.now(),
           batch,
+          subject,
           title,
           remaining,
           done: remaining === 0
@@ -3075,8 +3307,8 @@
       });
     }
 
-    /* ================= SWIPE-RIGHT TO DELETE ================= */
-    function attachSwipeRight(wrapper, row, bg, taskId) {
+    /* ================= SWIPE-RIGHT TO DELETE (TIMETABLE & DAILY WORK) ================= */
+    function attachSwipeRight(wrapper, row, bg, onDeleteCallback) {
       let startX = 0;
       let startY = 0;
       let currentDx = 0;
@@ -3127,7 +3359,7 @@
           lastSwipedAt = Date.now();
           if (currentDx > 95) {
             row.style.transform = "translateX(108%)";
-            setTimeout(() => removeSlotBySwipe(taskId), 190);
+            setTimeout(() => onDeleteCallback(), 190);
             return;
           }
         }
@@ -3147,6 +3379,7 @@
       const wasCompleted = getCurrentCompleted().includes(id);
 
       undoSnapshot = {
+        type: "timetable_slot",
         profile,
         index: idx,
         task: removedTask,
@@ -3161,11 +3394,12 @@
 
       saveState();
       renderHome();
-      showUndoToast();
+      showUndoToast("Slot hata diya");
     }
 
-    function showUndoToast() {
+    function showUndoToast(label = "Hata diya") {
       const toast = document.getElementById("undoToast");
+      document.getElementById("undoToastMsg").textContent = label;
       toast.classList.remove("hidden");
       clearTimeout(undoTimer);
       undoTimer = setTimeout(() => {
@@ -3176,6 +3410,31 @@
 
     function undoDelete() {
       if (!undoSnapshot) return;
+
+      if (undoSnapshot.type === "work_item") {
+        const list = state.dailyWork || [];
+        list.splice(Math.min(undoSnapshot.index, list.length), 0, undoSnapshot.item);
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        document.getElementById("undoToast").classList.add("hidden");
+        saveState();
+        renderDailyWork();
+        return;
+      }
+
+      if (undoSnapshot.type === "work_subject") {
+        const list = state.dailyWork || [];
+        undoSnapshot.entries.forEach(ent => {
+          list.splice(Math.min(ent.index, list.length), 0, ent.item);
+        });
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        document.getElementById("undoToast").classList.add("hidden");
+        saveState();
+        renderDailyWork();
+        return;
+      }
+
       const { profile, index, task, wasCompleted } = undoSnapshot;
       const list = state.profiles[profile];
       list.splice(Math.min(index, list.length), 0, task);
@@ -3259,7 +3518,7 @@
           toggleDone(task.id);
         });
 
-        attachSwipeRight(wrapper, row, bg, task.id);
+        attachSwipeRight(wrapper, row, bg, () => removeSlotBySwipe(task.id));
 
         wrapper.appendChild(bg);
         wrapper.appendChild(row);
@@ -3345,7 +3604,12 @@
           throw new Error("Invalid format");
         }
         state.profiles = parsed.profiles;
-        if (Array.isArray(parsed.dailyWork)) state.dailyWork = parsed.dailyWork;
+        if (Array.isArray(parsed.dailyWork)) {
+          state.dailyWork = parsed.dailyWork.map(item => ({
+            ...item,
+            subject: (item.subject && item.subject.trim()) ? item.subject.trim() : inferSubjectFromTitle(item.title)
+          }));
+        }
         if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
         if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
         if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
