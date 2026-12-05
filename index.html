@@ -1448,6 +1448,54 @@
       color: var(--text);
     }
 
+    /* Quick Subject Chips in Daily Work Modal */
+    .subject-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .sub-chip {
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .sub-chip.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    .chapter-pick-trigger {
+      width: 100%;
+      margin-bottom: 7px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px dashed #B9D4C4;
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .chapter-pick-trigger:active {
+      transform: scale(0.98);
+    }
+
     .toggle-line {
       display: flex;
       justify-content: space-between;
@@ -1485,6 +1533,194 @@
       padding: 13px 16px;
       border-radius: 14px;
       font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= SCROLLABLE CHAPTER PICKER POPUP ================= */
+    .chapter-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 36, 33, 0.52);
+      backdrop-filter: blur(2px);
+      z-index: 105;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .chapter-modal-backdrop.hidden {
+      display: none;
+    }
+
+    .chapter-popup {
+      background: var(--paper);
+      width: 100%;
+      max-width: 460px;
+      max-height: 82vh;
+      border-radius: 26px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 18px 44px rgba(45, 36, 33, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: softFade 0.18s ease;
+    }
+
+    .chapter-popup-head {
+      padding: 14px 16px 11px;
+      background: #F9EFEA;
+      border-bottom: 1.5px dashed #E4D2C7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chapter-popup-title {
+      font-family: "Patrick Hand", "Quicksand", sans-serif;
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: #5C4742;
+    }
+
+    .chapter-popup-toolbar {
+      padding: 10px 14px;
+      background: var(--paper);
+      border-bottom: 1px dashed #EDE0D7;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lang-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lang-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .lang-pill-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .lang-opt-btn {
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-opt-btn.active {
+      background: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .chapter-search-inp {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chapter-scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .class-divider {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--sage-dark);
+      background: var(--sage-soft);
+      padding: 5px 10px;
+      border-radius: 9px;
+      margin: 8px 0 6px;
+    }
+
+    .class-divider:first-child {
+      margin-top: 2px;
+    }
+
+    .chapter-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #FFFDFB;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .chapter-option-btn:active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+    }
+
+    .chapter-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 2px 7px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .chapter-name-text {
+      flex: 1;
+      line-height: 1.35;
+    }
+
+    .chapter-popup-foot {
+      padding: 9px 14px;
+      border-top: 1px dashed #EDE0D7;
+      background: #FAF5F1;
+      text-align: center;
+    }
+
+    .custom-ch-link {
+      background: none;
+      border: none;
+      color: #8A5757;
+      font-family: inherit;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1887,7 +2123,7 @@
     </div>
   </div>
 
-  <!-- EDIT / ADD DAILY WORK MODAL (Batch -> Subject -> Chapter) -->
+  <!-- EDIT / ADD DAILY WORK MODAL (Batch -> Subject -> Chapter Picker) -->
   <div class="modal-backdrop hidden" id="workModal" onclick="handleWorkModalBackdrop(event)">
     <div class="sheet">
       <div class="sheet-head">
@@ -1904,21 +2140,25 @@
       </div>
 
       <div class="field">
-        <label>Subject (Apna subject likho ya list se chuno)</label>
-        <input type="text" id="inpWorkSubject" list="subjectSuggestions" placeholder="Jaise: Zoology / Botany / Physics / PC / OC / IOC" />
-        <datalist id="subjectSuggestions">
-          <option value="Zoology"></option>
-          <option value="Botany"></option>
-          <option value="Physics"></option>
-          <option value="Physical Chemistry (PC)"></option>
-          <option value="Organic Chemistry (OC)"></option>
-          <option value="Inorganic Chemistry (IOC)"></option>
-        </datalist>
+        <label>Subject Chunein (Tap karte hi Chapters list khulegi)</label>
+        <div class="subject-chips" id="subjectChipsRow">
+          <button type="button" class="sub-chip" data-sub="Zoology" onclick="selectSubjectAndOpenChapters('Zoology')">🧬 Zoology</button>
+          <button type="button" class="sub-chip" data-sub="Botany" onclick="selectSubjectAndOpenChapters('Botany')">🌿 Botany</button>
+          <button type="button" class="sub-chip" data-sub="Physics" onclick="selectSubjectAndOpenChapters('Physics')">⚡ Physics</button>
+          <button type="button" class="sub-chip" data-sub="Physical Chemistry (PC)" onclick="selectSubjectAndOpenChapters('Physical Chemistry (PC)')">🧪 PC</button>
+          <button type="button" class="sub-chip" data-sub="Organic Chemistry (OC)" onclick="selectSubjectAndOpenChapters('Organic Chemistry (OC)')">🧪 OC</button>
+          <button type="button" class="sub-chip" data-sub="Inorganic Chemistry (IOC)" onclick="selectSubjectAndOpenChapters('Inorganic Chemistry (IOC)')">🧪 IOC</button>
+        </div>
+        <input type="text" id="inpWorkSubject" placeholder="Ya apna subject naam likho..." oninput="syncSubjectChipsHighlight()" />
       </div>
 
       <div class="field">
-        <label>Chapter Name / Kya Karna Hai</label>
-        <input type="text" id="inpWorkTitle" placeholder="Jaise: Biomolecules ke lec lena hai" />
+        <label>Chapter Name</label>
+        <button type="button" class="chapter-pick-trigger" onclick="openChapterPicker()">
+          <span>📖 Chapters List Se Chunein (Hindi / English)</span>
+          <span>▾</span>
+        </button>
+        <input type="text" id="inpWorkTitle" placeholder="Upar se chapter chuno ya yahan likho..." />
       </div>
 
       <div class="field">
@@ -1933,6 +2173,33 @@
     </div>
   </div>
 
+  <!-- SCROLLABLE CHAPTER PICKER POPUP (English / हिंदी Toggle) -->
+  <div class="chapter-modal-backdrop hidden" id="chapterPickerModal" onclick="handleChapterBackdrop(event)">
+    <div class="chapter-popup">
+      <div class="chapter-popup-head">
+        <div class="chapter-popup-title" id="chapterPopupTitle">📖 Chapters Chunein</div>
+        <button type="button" class="close-x" onclick="closeChapterPicker()">✕</button>
+      </div>
+
+      <div class="chapter-popup-toolbar">
+        <div class="lang-toggle-row">
+          <span class="lang-label">Chapter Language:</span>
+          <div class="lang-pill-switch">
+            <button type="button" class="lang-opt-btn active" id="btnLangEn" onclick="setChapterLang('en')">English</button>
+            <button type="button" class="lang-opt-btn" id="btnLangHi" onclick="setChapterLang('hi')">हिंदी</button>
+          </div>
+        </div>
+        <input type="text" class="chapter-search-inp" id="chapterSearchInput" placeholder="🔍 Chapter name search karein..." oninput="renderChapterList()" />
+      </div>
+
+      <div class="chapter-scroll-list" id="chapterScrollList"></div>
+
+      <div class="chapter-popup-foot">
+        <button type="button" class="custom-ch-link" onclick="focusManualChapterInput()">✎ List me nahi hai? Khud se naam likhein</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const ICONS = {
       wake: "☀️",
@@ -1941,6 +2208,103 @@
       food: "🍲",
       sleep: "🌙",
       other: "🌸"
+    };
+
+    /* Complete NCERT NEET Syllabus Chapters (Class 11 & 12) in English & Hindi */
+    const SUBJECT_CHAPTERS = {
+      "Zoology": [
+        { cls: 11, en: "Animal Kingdom", hi: "प्राणि जगत" },
+        { cls: 11, en: "Structural Organisation in Animals", hi: "प्राणियों में संरचनात्मक संगठन" },
+        { cls: 11, en: "Biomolecules", hi: "जैव अणु" },
+        { cls: 11, en: "Breathing and Exchange of Gases", hi: "श्वसन और गैसों का विनिमय" },
+        { cls: 11, en: "Body Fluids and Circulation", hi: "शरीर द्रव तथा परिसंचरण" },
+        { cls: 11, en: "Excretory Products and their Elimination", hi: "उत्सर्जी उत्पाद एवं उनका निष्कासन" },
+        { cls: 11, en: "Locomotion and Movement", hi: "गमन एवं संचलन" },
+        { cls: 11, en: "Neural Control and Coordination", hi: "तंत्रिकीय नियंत्रण एवं समन्वय" },
+        { cls: 11, en: "Chemical Coordination and Integration", hi: "रासायनिक समन्वय तथा एकीकरण" },
+        { cls: 12, en: "Human Reproduction", hi: "मानव जनन" },
+        { cls: 12, en: "Reproductive Health", hi: "जनन स्वास्थ्य" },
+        { cls: 12, en: "Evolution", hi: "विकास" },
+        { cls: 12, en: "Human Health and Disease", hi: "मानव स्वास्थ्य तथा रोग" },
+        { cls: 12, en: "Biotechnology: Principles and Processes", hi: "जैव प्रौद्योगिकी - सिद्धांत व प्रक्रम" },
+        { cls: 12, en: "Biotechnology and its Applications", hi: "जैव प्रौद्योगिकी एवं उसके उपयोग" }
+      ],
+      "Botany": [
+        { cls: 11, en: "The Living World", hi: "जीव जगत" },
+        { cls: 11, en: "Biological Classification", hi: "जीव जगत का वर्गीकरण" },
+        { cls: 11, en: "Plant Kingdom", hi: "वनस्पति जगत" },
+        { cls: 11, en: "Morphology of Flowering Plants", hi: "पुष्पी पादपों की आकारिकी" },
+        { cls: 11, en: "Anatomy of Flowering Plants", hi: "पुष्पी पादपों का शारीर" },
+        { cls: 11, en: "Cell: The Unit of Life", hi: "कोशिका: जीवन की इकाई" },
+        { cls: 11, en: "Cell Cycle and Cell Division", hi: "कोशिका चक्र और कोशिका विभाजन" },
+        { cls: 11, en: "Photosynthesis in Higher Plants", hi: "उच्च पादपों में प्रकाश संश्लेषण" },
+        { cls: 11, en: "Respiration in Plants", hi: "पादप में श्वसन" },
+        { cls: 11, en: "Plant Growth and Development", hi: "पादप वृद्धि एवं परिवर्धन" },
+        { cls: 12, en: "Sexual Reproduction in Flowering Plants", hi: "पुष्पी पादपों में लैंगिक जनन" },
+        { cls: 12, en: "Principles of Inheritance and Variation", hi: "वंशागति तथा विविधता के सिद्धांत" },
+        { cls: 12, en: "Molecular Basis of Inheritance", hi: "वंशागति के आणविक आधार" },
+        { cls: 12, en: "Microbes in Human Welfare", hi: "मानव कल्याण में सूक्ष्मजीव" },
+        { cls: 12, en: "Organisms and Populations", hi: "जीव और समष्टियाँ" },
+        { cls: 12, en: "Ecosystem", hi: "पारितंत्र" },
+        { cls: 12, en: "Biodiversity and Conservation", hi: "जैव विविधता एवं संरक्षण" }
+      ],
+      "Physics": [
+        { cls: 11, en: "Units and Measurements", hi: "मात्रक और मापन" },
+        { cls: 11, en: "Motion in a Straight Line", hi: "सरल रेखा में गति" },
+        { cls: 11, en: "Motion in a Plane", hi: "समतल में गति" },
+        { cls: 11, en: "Laws of Motion", hi: "गति के नियम" },
+        { cls: 11, en: "Work, Energy and Power", hi: "कार्य, ऊर्जा और शक्ति" },
+        { cls: 11, en: "System of Particles and Rotational Motion", hi: "कणों के निकाय तथा घूर्णी गति" },
+        { cls: 11, en: "Gravitation", hi: "गुरुत्वाकर्षण" },
+        { cls: 11, en: "Mechanical Properties of Solids", hi: "ठोसों के यांत्रिक गुण" },
+        { cls: 11, en: "Mechanical Properties of Fluids", hi: "तरलों के यांत्रिक गुण" },
+        { cls: 11, en: "Thermal Properties of Matter", hi: "द्रव्य के तापीय गुण" },
+        { cls: 11, en: "Thermodynamics", hi: "ऊष्मागतिकी" },
+        { cls: 11, en: "Kinetic Theory", hi: "अणुगति सिद्धांत" },
+        { cls: 11, en: "Oscillations", hi: "दोलन" },
+        { cls: 11, en: "Waves", hi: "तरंगें" },
+        { cls: 12, en: "Electric Charges and Fields", hi: "वैद्युत आवेश तथा क्षेत्र" },
+        { cls: 12, en: "Electrostatic Potential and Capacitance", hi: "स्थिरवैद्युत विभव तथा धारिता" },
+        { cls: 12, en: "Current Electricity", hi: "विद्युत धारा" },
+        { cls: 12, en: "Moving Charges and Magnetism", hi: "गतिमान आवेश और चुंबकत्व" },
+        { cls: 12, en: "Magnetism and Matter", hi: "चुंबकत्व एवं द्रव्य" },
+        { cls: 12, en: "Electromagnetic Induction", hi: "वैद्युतचुंबकीय प्रेरण" },
+        { cls: 12, en: "Alternating Current", hi: "प्रत्यावर्ती धारा" },
+        { cls: 12, en: "Electromagnetic Waves", hi: "वैद्युतचुंबकीय तरंगें" },
+        { cls: 12, en: "Ray Optics and Optical Instruments", hi: "किरण प्रकाशिकी एवं प्रकाशिक यंत्र" },
+        { cls: 12, en: "Wave Optics", hi: "तरंग-प्रकाशिकी" },
+        { cls: 12, en: "Dual Nature of Radiation and Matter", hi: "विकिरण तथा द्रव्य की द्वैत प्रकृति" },
+        { cls: 12, en: "Atoms", hi: "परमाणु" },
+        { cls: 12, en: "Nuclei", hi: "नाभिक" },
+        { cls: 12, en: "Semiconductor Electronics", hi: "अर्धचालक इलेक्ट्रॉनिकी" }
+      ],
+      "Physical Chemistry (PC)": [
+        { cls: 11, en: "Some Basic Concepts of Chemistry (Mole Concept)", hi: "रसायन विज्ञान की कुछ मूल अवधारणाएँ" },
+        { cls: 11, en: "Structure of Atom", hi: "परमाणु की संरचना" },
+        { cls: 11, en: "Thermodynamics", hi: "ऊष्मागतिकी" },
+        { cls: 11, en: "Equilibrium", hi: "साम्यावस्था" },
+        { cls: 11, en: "Redox Reactions", hi: "अपचयोपचय अभिक्रियाएँ" },
+        { cls: 12, en: "Solutions", hi: "विलयन" },
+        { cls: 12, en: "Electrochemistry", hi: "वैद्युतरसायन" },
+        { cls: 12, en: "Chemical Kinetics", hi: "रासायनिक बलगतिकी" }
+      ],
+      "Organic Chemistry (OC)": [
+        { cls: 11, en: "Organic Chemistry: Some Basic Principles and Techniques (GOC)", hi: "कार्बनिक रसायन: कुछ आधारभूत सिद्धांत तथा तकनीकें" },
+        { cls: 11, en: "Hydrocarbons", hi: "हाइड्रोकार्बन" },
+        { cls: 12, en: "Haloalkanes and Haloarenes", hi: "हैलोऐल्केन तथा हैलोऐरीन" },
+        { cls: 12, en: "Alcohols, Phenols and Ethers", hi: "ऐल्कोहॉल, फ़ीनॉल एवं ईथर" },
+        { cls: 12, en: "Aldehydes, Ketones and Carboxylic Acids", hi: "ऐल्डिहाइड, कीटोन एवं कार्बोक्सिलिक अम्ल" },
+        { cls: 12, en: "Amines", hi: "ऐमीन" },
+        { cls: 12, en: "Biomolecules", hi: "जैव-अणु" },
+        { cls: 12, en: "Principles Related to Practical Chemistry", hi: "प्रायोगिक रसायन से संबंधित सिद्धांत" }
+      ],
+      "Inorganic Chemistry (IOC)": [
+        { cls: 11, en: "Classification of Elements and Periodicity in Properties", hi: "तत्वों का वर्गीकरण एवं गुणधर्मों में आवर्तिता" },
+        { cls: 11, en: "Chemical Bonding and Molecular Structure", hi: "रासायनिक आबंधन तथा आण्विक संरचना" },
+        { cls: 12, en: "The d- and f-Block Elements", hi: "d- एवं f-ब्लॉक के तत्व" },
+        { cls: 12, en: "Coordination Compounds", hi: "उपसहसंयोजन यौगिक" },
+        { cls: 12, en: "The p-Block Elements (Group 13 to 18)", hi: "p-ब्लॉक के तत्व" }
+      ]
     };
 
     const VOICE_PRESETS = {
@@ -1997,7 +2361,7 @@
       { id: "su7", baseTime: "22:30", endTime: "", shiftMins: 0, title: "Sone Ka Time", category: "sleep", voice: "Good night Pika Boy, ab so jao.", customAudioKey: "", customAudioName: "", enabled: true }
     ];
 
-    /* Clean Example Starter List for Daily Work (Users can customize or clear anytime) */
+    /* Clean Example Starter List for Daily Work */
     const DEFAULT_DAILY_WORK = [
       { id: "dw1", batch: "Yakeen 1.0", subject: "Zoology", title: "Structural Organisation in Animals", remaining: 4, done: false },
       { id: "dw2", batch: "Yakeen 1.0", subject: "Zoology", title: "Biomolecules", remaining: 2, done: false },
@@ -2007,9 +2371,9 @@
       { id: "dw6", batch: "Yakeen 1.0", subject: "Physics", title: "Laws of Motion", remaining: 2, done: false },
       { id: "dw7", batch: "Yakeen 2.0", subject: "Physical Chemistry (PC)", title: "Solutions", remaining: 4, done: false },
       { id: "dw8", batch: "Yakeen 2.0", subject: "Physical Chemistry (PC)", title: "Electrochemistry", remaining: 2, done: false },
-      { id: "dw9", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "General Organic Chemistry (GOC)", remaining: 6, done: false },
+      { id: "dw9", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "Organic Chemistry: Some Basic Principles and Techniques (GOC)", remaining: 6, done: false },
       { id: "dw10", batch: "Yakeen 2.0", subject: "Organic Chemistry (OC)", title: "Hydrocarbons", remaining: 4, done: false },
-      { id: "dw11", batch: "Yakeen 3.0", subject: "Inorganic Chemistry (IOC)", title: "Chemical Bonding", remaining: 4, done: false },
+      { id: "dw11", batch: "Yakeen 3.0", subject: "Inorganic Chemistry (IOC)", title: "Chemical Bonding and Molecular Structure", remaining: 4, done: false },
       { id: "dw12", batch: "Yakeen 3.0", subject: "Inorganic Chemistry (IOC)", title: "Coordination Compounds", remaining: 2, done: false }
     ];
 
@@ -2025,11 +2389,13 @@
         sunday: []
       },
       dailyWork: JSON.parse(JSON.stringify(DEFAULT_DAILY_WORK)),
+      chapterLang: "en",
       waterCount: 0,
       waterGoal: 8,
       stickyNote: "Consistency today, success tomorrow ♡",
       streakCount: 0,
-      lastStreakDate: "",
+      todayQualified: false,
+      todayWorkActivity: false,
       soundSettings: {
         voicePreset: "sweet_girl",
         globalAudioName: "",
@@ -2169,6 +2535,20 @@
       return state.completedByProfile[state.activeProfile];
     }
 
+    function normalizeSubjectKey(raw) {
+      const s = (raw || "").trim().toLowerCase();
+      if (!s) return "Zoology";
+      if (s === "zoology" || s === "zoo") return "Zoology";
+      if (s === "botany" || s === "bot") return "Botany";
+      if (s === "physics" || s === "phy") return "Physics";
+      if (s.includes("physical") || s === "pc") return "Physical Chemistry (PC)";
+      if ((s.includes("organic") && !s.includes("inorganic")) || s === "oc") return "Organic Chemistry (OC)";
+      if (s.includes("inorganic") || s === "ioc") return "Inorganic Chemistry (IOC)";
+      if (s === "biology" || s === "bio") return "Biology";
+      if (s === "chemistry" || s === "chem") return "Chemistry";
+      return null;
+    }
+
     function inferSubjectFromTitle(title) {
       const t = (title || "").toLowerCase();
       if (t.includes("zoology")) return "Zoology";
@@ -2224,10 +2604,12 @@
               subject: (item.subject && item.subject.trim()) ? item.subject.trim() : inferSubjectFromTitle(item.title)
             }));
           }
+          if (p.chapterLang === "hi" || p.chapterLang === "en") {
+            state.chapterLang = p.chapterLang;
+          }
           state.waterGoal = p.waterGoal || 8;
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
           state.streakCount = p.streakCount || 0;
-          state.lastStreakDate = p.lastStreakDate || "";
           if (p.soundSettings) {
             state.soundSettings = { ...state.soundSettings, ...p.soundSettings };
             if (state.soundSettings.voicePreset === "custom") {
@@ -2235,16 +2617,20 @@
             }
           }
 
-          if (state.lastStreakDate && state.lastStreakDate !== getTodayKey() && state.lastStreakDate !== getYesterdayKey()) {
-            state.streakCount = 0;
-          }
-
           if (p.dateKey === getTodayKey()) {
             state.completedByProfile = p.completedByProfile || { regular: p.completedIds || [], sunday: [] };
             state.waterCount = p.waterCount || 0;
             state.activeSnooze = p.activeSnooze || null;
             state.triggeredLog = p.triggeredLog || {};
+            state.todayWorkActivity = Boolean(p.todayWorkActivity);
+            state.todayQualified = Boolean(p.todayQualified);
           } else {
+            // Streak increments only after a qualified day finishes
+            if (p.dateKey === getYesterdayKey() && p.todayQualified) {
+              state.streakCount = (p.streakCount || 0) + 1;
+            } else {
+              state.streakCount = 0;
+            }
             Object.keys(state.profiles).forEach(k => {
               state.profiles[k].forEach(t => t.shiftMins = 0);
             });
@@ -2252,10 +2638,13 @@
             state.waterCount = 0;
             state.activeSnooze = null;
             state.triggeredLog = {};
+            state.todayWorkActivity = false;
+            state.todayQualified = false;
           }
         } catch (e) {}
       }
       state.dateKey = getTodayKey();
+      recheckTodayQualification();
       syncSoundControlsUI();
       saveState();
     }
@@ -2264,6 +2653,18 @@
       localStorage.setItem("pika_day_v1", JSON.stringify(state));
       syncSoundPrefsToNative();
       syncNativeAlarms();
+    }
+
+    function recheckTodayQualification() {
+      const regDone = (state.completedByProfile.regular || []).length;
+      const sunDone = (state.completedByProfile.sunday || []).length;
+      state.todayQualified = (regDone + sunDone > 0) || Boolean(state.todayWorkActivity);
+    }
+
+    function recordStreakToday(isWork = true) {
+      if (isWork) state.todayWorkActivity = true;
+      recheckTodayQualification();
+      updateDrawerUI();
     }
 
     function syncSoundControlsUI() {
@@ -2543,18 +2944,6 @@
       }
     }
 
-    function recordStreakToday() {
-      const today = getTodayKey();
-      if (state.lastStreakDate === today) return;
-      if (state.lastStreakDate === getYesterdayKey()) {
-        state.streakCount += 1;
-      } else {
-        state.streakCount = 1;
-      }
-      state.lastStreakDate = today;
-      updateDrawerUI();
-    }
-
     /* ================= DRAWER & NAVIGATION ================= */
     function openDrawer() {
       updateDrawerUI();
@@ -2570,7 +2959,9 @@
     }
 
     function updateDrawerUI() {
-      document.getElementById("streakBadge").textContent = `🔥 Streak: ${state.streakCount} ${state.streakCount === 1 ? "Day" : "Days"}`;
+      const dayLabel = state.streakCount === 1 ? "Day" : "Days";
+      const todayTag = state.todayQualified ? " • Aaj ✓" : "";
+      document.getElementById("streakBadge").textContent = `🔥 Streak: ${state.streakCount} ${dayLabel}${todayTag}`;
       document.getElementById("profRegularBtn").classList.toggle("active", state.activeProfile === "regular");
       document.getElementById("profSundayBtn").classList.toggle("active", state.activeProfile === "sunday");
 
@@ -2713,7 +3104,7 @@
               <span class="subject-pill">${getSubjectIcon(subName)} ${escapeHtml(subName)}</span>
             </div>
             <div class="subject-actions">
-              <button class="sub-add-ch" title="Is subject me chapter add karein" onclick="openWorkModal(null, '${escapeAttr(batchName)}', '${escapeAttr(subName)}')">+ Ch</button>
+              <button class="sub-add-ch" title="Is subject me chapter add karein" onclick="openWorkModal(null, '${escapeAttr(batchName)}', '${escapeAttr(subName)}', true)">+ Ch</button>
               <button class="sub-del-btn" title="Subject hatayein" onclick="removeSubjectGroup('${escapeAttr(batchName)}', '${escapeAttr(subName)}')">✕</button>
             </div>
           `;
@@ -2803,7 +3194,7 @@
       if (!item) return;
       item.done = !item.done;
       if (item.done) {
-        recordStreakToday();
+        recordStreakToday(true);
       } else if ((Number(item.remaining) || 0) === 0) {
         item.remaining = 1;
       }
@@ -2819,7 +3210,7 @@
       item.remaining = next;
 
       if (delta < 0) {
-        recordStreakToday();
+        recordStreakToday(true);
         if (next === 0) {
           item.done = true;
         }
@@ -2893,7 +3284,134 @@
       document.getElementById("inpVoice").value = `Pika Boy, ab ${item.batch} me ${sub} ka ${item.title} padhne ka time ho gaya hai.`;
     }
 
-    function openWorkModal(id = null, presetBatch = "", presetSubject = "") {
+    /* ================= DAILY WORK MODAL & CHAPTER PICKER POPUP ================= */
+    function syncSubjectChipsHighlight() {
+      const val = document.getElementById("inpWorkSubject").value.trim();
+      const norm = normalizeSubjectKey(val) || val;
+      document.querySelectorAll(".sub-chip").forEach(chip => {
+        chip.classList.toggle("active", chip.dataset.sub === norm);
+      });
+    }
+
+    function selectSubjectAndOpenChapters(subjectName) {
+      document.getElementById("inpWorkSubject").value = subjectName;
+      syncSubjectChipsHighlight();
+      openChapterPicker();
+    }
+
+    function openChapterPicker() {
+      const rawSub = document.getElementById("inpWorkSubject").value.trim();
+      const matchedKey = normalizeSubjectKey(rawSub);
+      const displaySub = matchedKey || rawSub || "Zoology";
+      if (!rawSub) {
+        document.getElementById("inpWorkSubject").value = displaySub;
+        syncSubjectChipsHighlight();
+      }
+
+      document.getElementById("chapterPopupTitle").textContent = `${getSubjectIcon(displaySub)} ${displaySub} Chapters`;
+      document.getElementById("chapterSearchInput").value = "";
+      updateChapterLangButtons();
+      renderChapterList();
+      document.getElementById("chapterPickerModal").classList.remove("hidden");
+    }
+
+    function closeChapterPicker() {
+      document.getElementById("chapterPickerModal").classList.add("hidden");
+    }
+
+    function handleChapterBackdrop(e) {
+      if (e.target.id === "chapterPickerModal") closeChapterPicker();
+    }
+
+    function setChapterLang(lang) {
+      state.chapterLang = lang === "hi" ? "hi" : "en";
+      saveState();
+      updateChapterLangButtons();
+      renderChapterList();
+    }
+
+    function updateChapterLangButtons() {
+      const isHi = state.chapterLang === "hi";
+      document.getElementById("btnLangEn").classList.toggle("active", !isHi);
+      document.getElementById("btnLangHi").classList.toggle("active", isHi);
+    }
+
+    function getChaptersForSubject(subKey) {
+      if (subKey === "Biology") {
+        return [
+          ...SUBJECT_CHAPTERS["Botany"],
+          ...SUBJECT_CHAPTERS["Zoology"]
+        ];
+      }
+      if (subKey === "Chemistry") {
+        return [
+          ...SUBJECT_CHAPTERS["Physical Chemistry (PC)"],
+          ...SUBJECT_CHAPTERS["Organic Chemistry (OC)"],
+          ...SUBJECT_CHAPTERS["Inorganic Chemistry (IOC)"]
+        ];
+      }
+      return SUBJECT_CHAPTERS[subKey] || [];
+    }
+
+    function renderChapterList() {
+      const rawSub = document.getElementById("inpWorkSubject").value.trim();
+      const subKey = normalizeSubjectKey(rawSub);
+      const container = document.getElementById("chapterScrollList");
+      container.innerHTML = "";
+
+      if (!subKey) {
+        container.innerHTML = `<div class="empty-work-box" style="padding:18px 12px;"><b>${escapeHtml(rawSub)}</b> ke chapters preset list me nahi hain.<br/>Neeche tap karke apna chapter naam likh lo ✎</div>`;
+        return;
+      }
+
+      const list = getChaptersForSubject(subKey);
+      const query = document.getElementById("chapterSearchInput").value.trim().toLowerCase();
+      const isHi = state.chapterLang === "hi";
+
+      const filtered = list.filter(ch =>
+        !query ||
+        ch.en.toLowerCase().includes(query) ||
+        ch.hi.toLowerCase().includes(query)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="empty-work-box" style="padding:18px 12px;">Koi matching chapter nahi mila.<br/>Neeche se khud chapter naam likh sakte ho.</div>`;
+        return;
+      }
+
+      let lastCls = null;
+      filtered.forEach((ch, idx) => {
+        if (ch.cls !== lastCls) {
+          lastCls = ch.cls;
+          const div = document.createElement("div");
+          div.className = "class-divider";
+          div.textContent = isHi ? `कक्षा ${ch.cls} (Class ${ch.cls})` : `Class ${ch.cls}`;
+          container.appendChild(div);
+        }
+
+        const displayName = isHi ? ch.hi : ch.en;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chapter-option-btn";
+        btn.innerHTML = `
+          <span class="chapter-num">${idx + 1}</span>
+          <span class="chapter-name-text">${escapeHtml(displayName)}</span>
+        `;
+        btn.addEventListener("click", () => {
+          document.getElementById("inpWorkTitle").value = displayName;
+          closeChapterPicker();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function focusManualChapterInput() {
+      closeChapterPicker();
+      const inp = document.getElementById("inpWorkTitle");
+      inp.focus();
+    }
+
+    function openWorkModal(id = null, presetBatch = "", presetSubject = "", autoOpenChapters = false) {
       const dl = document.getElementById("batchSuggestions");
       const uniqueBatches = [...new Set((state.dailyWork || []).map(x => x.batch).filter(Boolean))];
       dl.innerHTML = uniqueBatches.map(b => `<option value="${escapeHtml(b)}"></option>`).join("");
@@ -2918,10 +3436,16 @@
         document.getElementById("inpWorkRemaining").value = 4;
         delBtn.style.display = "none";
       }
+      syncSubjectChipsHighlight();
       document.getElementById("workModal").classList.remove("hidden");
+
+      if (autoOpenChapters && presetSubject) {
+        openChapterPicker();
+      }
     }
 
     function closeWorkModal() {
+      closeChapterPicker();
       document.getElementById("workModal").classList.add("hidden");
     }
 
@@ -3196,7 +3720,7 @@
         const comp = getCurrentCompleted();
         if (targetId && targetId !== "test_alert" && !comp.includes(targetId)) {
           comp.push(targetId);
-          recordStreakToday();
+          recordStreakToday(false);
         }
         if (activeAlarmTask.category === "water") {
           state.waterCount += 1;
@@ -3291,6 +3815,7 @@
       if (getTodayKey() !== state.dateKey) {
         loadState();
         renderHome();
+        updateDrawerUI();
       }
 
       const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -3433,6 +3958,8 @@
         state.activeSnooze = null;
       }
 
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       renderHome();
       showUndoToast("Slot hata diya");
@@ -3488,6 +4015,8 @@
       undoSnapshot = null;
       clearTimeout(undoTimer);
       document.getElementById("undoToast").classList.add("hidden");
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       renderHome();
     }
@@ -3577,7 +4106,6 @@
 
     function addWater() {
       state.waterCount += 1;
-      recordStreakToday();
       saveState();
       renderHome();
     }
@@ -3589,8 +4117,9 @@
         comp.splice(idx, 1);
       } else {
         comp.push(id);
-        recordStreakToday();
       }
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       renderHome();
     }
@@ -3619,6 +4148,7 @@
       const payload = JSON.stringify({
         profiles: state.profiles,
         dailyWork: state.dailyWork,
+        chapterLang: state.chapterLang,
         waterGoal: state.waterGoal,
         stickyNote: state.stickyNote,
         streakCount: state.streakCount,
@@ -3651,6 +4181,7 @@
             subject: (item.subject && item.subject.trim()) ? item.subject.trim() : inferSubjectFromTitle(item.title)
           }));
         }
+        if (parsed.chapterLang === "hi" || parsed.chapterLang === "en") state.chapterLang = parsed.chapterLang;
         if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
         if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
         if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
@@ -3688,6 +4219,9 @@
       state.completedByProfile[state.activeProfile] = [];
       state.waterCount = 0;
       state.triggeredLog = {};
+      state.todayWorkActivity = false;
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       renderHome();
       switchPage("home");
@@ -3699,6 +4233,8 @@
       state.completedByProfile = { regular: [], sunday: [] };
       state.triggeredLog = {};
       state.activeSnooze = null;
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       renderHome();
       switchPage("home");
@@ -3833,6 +4369,8 @@
       }
       state.profiles[state.activeProfile] = getCurrentTasks().filter(t => t.id !== id);
       state.completedByProfile[state.activeProfile] = getCurrentCompleted().filter(cid => cid !== id);
+      recheckTodayQualification();
+      updateDrawerUI();
       saveState();
       closeModal();
       renderHome();
