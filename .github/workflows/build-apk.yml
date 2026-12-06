@@ -22,6 +22,7 @@ java-version: '17'
 run: |
 mkdir -p www
 cp index.html www/
+[ -f privacy.html ] && cp privacy.html www/ || true
 [ -f manifest.json ] && cp manifest.json www/ || true
 [ -f sw.js ] && cp sw.js www/ || true
 [ -f icon-192.png ] && cp icon-192.png www/ || true
