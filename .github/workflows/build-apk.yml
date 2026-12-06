@@ -1,1003 +1,945 @@
 name: Build PikaDay Auto-Open APK
-
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-jobs:
-  build-android-apk:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Prepare Web Assets
-        run: |
-          mkdir -p www
-          cp index.html www/
-          [ -f manifest.json ] && cp manifest.json www/ || true
-          [ -f sw.js ] && cp sw.js www/ || true
-          [ -f icon-192.png ] && cp icon-192.png www/ || true
-          [ -f icon-512.png ] && cp icon-512.png www/ || true
-
-      - name: Initialize Capacitor Android Project
-        run: |
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "PikaDay" "com.pikaboy.pikaday" --web-dir=www
-          npx cap add android
-
-      - name: Inject Native Lock-Screen Alarm Service, Custom Audio & Hindi TTS
-        run: |
-          PKG_DIR="android/app/src/main/java/com/pikaboy/pikaday"
-          mkdir -p "$PKG_DIR"
-
-          cat << 'EOF' > "$PKG_DIR/AlarmScheduler.java"
-          package com.pikaboy.pikaday;
-
-          import android.app.AlarmManager;
-          import android.app.PendingIntent;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
-          import android.os.Build;
-          import org.json.JSONArray;
-          import org.json.JSONObject;
-
-          public class AlarmScheduler {
-              public static final String PREFS = "pikaday_native_prefs";
-
-              public static void syncAlarms(Context context, String alarmsJson) {
-                  AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-                  if (am == null) return;
-
-                  SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                  String oldCodes = sp.getString("req_codes", "");
-                  if (!oldCodes.isEmpty()) {
-                      for (String s : oldCodes.split(",")) {
-                          try {
-                              int code = Integer.parseInt(s.trim());
-                              Intent cancelIntent = new Intent(context, AlarmReceiver.class);
-                              PendingIntent cancelPi = PendingIntent.getBroadcast(
-                                  context, code, cancelIntent,
-                                  PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
-                              );
-                              if (cancelPi != null) {
-                                  am.cancel(cancelPi);
-                                  cancelPi.cancel();
-                              }
-                          } catch (Exception ignored) {}
-                      }
-                  }
-
-                  StringBuilder newCodes = new StringBuilder();
-                  try {
-                      JSONArray arr = new JSONArray(alarmsJson);
-                      for (int i = 0; i < arr.length(); i++) {
-                          JSONObject obj = arr.getJSONObject(i);
-                          int reqCode = obj.getInt("reqCode");
-                          long triggerAt = obj.getLong("triggerAtMillis");
-                          String title = obj.optString("title", "PikaDay Alert");
-                          String taskJson = obj.optString("taskJson", "{}");
-
-                          if (triggerAt <= System.currentTimeMillis()) continue;
-
-                          Intent intent = new Intent(context, AlarmReceiver.class);
-                          intent.putExtra("task_json", taskJson);
-                          intent.putExtra("task_title", title);
-                          intent.putExtra("req_code", reqCode);
-
-                          PendingIntent pi = PendingIntent.getBroadcast(
-                              context, reqCode, intent,
-                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                          );
-
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                              PendingIntent showPi = PendingIntent.getActivity(
-                                  context, reqCode, new Intent(context, MainActivity.class),
-                                  PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                              );
-                              AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(triggerAt, showPi);
-                              am.setAlarmClock(clockInfo, pi);
-                          } else {
-                              am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
-                          }
-
-                          if (newCodes.length() > 0) newCodes.append(",");
-                          newCodes.append(reqCode);
-                      }
-                  } catch (Exception ignored) {}
-
-                  sp.edit().putString("req_codes", newCodes.toString()).apply();
-              }
-          }
-          EOF
-
-          cat << 'EOF' > "$PKG_DIR/AlarmReceiver.java"
-          package com.pikaboy.pikaday;
-
-          import android.content.BroadcastReceiver;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.os.PowerManager;
-          import androidx.core.content.ContextCompat;
-
-          public class AlarmReceiver extends BroadcastReceiver {
-              @Override
-              public void onReceive(Context context, Intent intent) {
-                  PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-                  if (pm != null) {
-                      @SuppressWarnings("deprecation")
-                      PowerManager.WakeLock wl = pm.newWakeLock(
-                          PowerManager.SCREEN_BRIGHT_WAKE_LOCK |
-                          PowerManager.ACQUIRE_CAUSES_WAKEUP |
-                          PowerManager.ON_AFTER_RELEASE,
-                          "PikaDay:ScreenWakeLock"
-                      );
-                      wl.acquire(15000);
-                  }
-
-                  String taskJson = intent.getStringExtra("task_json");
-                  String title = intent.getStringExtra("task_title");
-                  int reqCode = intent.getIntExtra("req_code", 1001);
-
-                  Intent svcIntent = new Intent(context, AlarmService.class);
-                  svcIntent.setAction(AlarmService.ACTION_START);
-                  svcIntent.putExtra("task_json", taskJson != null ? taskJson : "{}");
-                  svcIntent.putExtra("task_title", title != null ? title : "PikaDay Alert");
-                  svcIntent.putExtra("req_code", reqCode);
-
-                  ContextCompat.startForegroundService(context, svcIntent);
-              }
-          }
-          EOF
-
-          cat << 'EOF' > "$PKG_DIR/AlarmService.java"
-          package com.pikaboy.pikaday;
-
-          import android.app.Notification;
-          import android.app.NotificationChannel;
-          import android.app.NotificationManager;
-          import android.app.PendingIntent;
-          import android.app.Service;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
-          import android.content.pm.ServiceInfo;
-          import android.media.AudioAttributes;
-          import android.media.AudioFormat;
-          import android.media.AudioManager;
-          import android.media.AudioTrack;
-          import android.media.MediaPlayer;
-          import android.media.Ringtone;
-          import android.media.RingtoneManager;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Handler;
-          import android.os.IBinder;
-          import android.os.Looper;
-          import android.os.VibrationEffect;
-          import android.os.Vibrator;
-          import android.speech.tts.TextToSpeech;
-          import android.speech.tts.Voice;
-          import androidx.core.app.NotificationCompat;
-          import java.io.File;
-          import java.util.Locale;
-          import org.json.JSONObject;
-
-          public class AlarmService extends Service {
-              public static final String ACTION_START = "com.pikaboy.pikaday.START_ALARM";
-              public static final String ACTION_STOP = "com.pikaboy.pikaday.STOP_ALARM";
-              private static final String CHANNEL_ID = "pikaday_alarm_fg_channel";
-              private static final int NOTIF_ID = 4401;
-
-              private TextToSpeech tts;
-              private boolean ttsReady = false;
-              private Ringtone sysRingtone;
-              private MediaPlayer customMediaPlayer;
-              private Handler loopHandler;
-              private Runnable loopRunnable;
-              private String currentVoiceLine = "";
-              private boolean isRinging = false;
-              private boolean isPlayingCustomFile = false;
-
-              public static File getCustomAudioFile(Context ctx, String key) {
-                  if (key == null || key.isEmpty()) return null;
-                  String safe = key.replaceAll("[^a-zA-Z0-9_-]", "");
-                  if (safe.isEmpty()) return null;
-                  File dir = new File(ctx.getFilesDir(), "custom_audio");
-                  if (!dir.exists()) dir.mkdirs();
-                  return new File(dir, safe + ".audio");
-              }
-
-              public static Voice pickCleanHindiVoice(TextToSpeech engine, String gender) {
-                  if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || engine == null) return null;
-                  try {
-                      Voice offlineMatch = null;
-                      Voice anyHindiMatch = null;
-                      Voice fallbackHindi = null;
-
-                      for (Voice v : engine.getVoices()) {
-                          Locale loc = v.getLocale();
-                          if (loc == null) continue;
-                          if (!"hi".equalsIgnoreCase(loc.getLanguage())) continue;
-
-                          if (fallbackHindi == null && !v.isNetworkConnectionRequired()) {
-                              fallbackHindi = v;
-                          } else if (fallbackHindi == null) {
-                              fallbackHindi = v;
-                          }
-
-                          String vName = v.getName().toLowerCase();
-                          boolean matchesGender = false;
-                          if ("female".equals(gender)) {
-                              matchesGender = vName.contains("female") || vName.contains("hia") || vName.contains("hic") || vName.contains("hie");
-                          } else {
-                              matchesGender = vName.contains("male") || vName.contains("hid") || vName.contains("hif");
-                          }
-
-                          if (matchesGender) {
-                              if (!v.isNetworkConnectionRequired()) {
-                                  offlineMatch = v;
-                                  break;
-                              } else if (anyHindiMatch == null) {
-                                  anyHindiMatch = v;
-                              }
-                          }
-                      }
-
-                      if (offlineMatch != null) return offlineMatch;
-                      if (anyHindiMatch != null) return anyHindiMatch;
-                      return fallbackHindi;
-                  } catch (Exception ignored) {}
-                  return null;
-              }
-
-              @Override
-              public void onCreate() {
-                  super.onCreate();
-                  loopHandler = new Handler(Looper.getMainLooper());
-                  tts = new TextToSpeech(this, status -> {
-                      if (status == TextToSpeech.SUCCESS && tts != null) {
-                          ttsReady = true;
-                          applyTtsSettings();
-                          if (isRinging && !isPlayingCustomFile && currentVoiceLine != null && !currentVoiceLine.isEmpty()) {
-                              speakLine(currentVoiceLine);
-                          }
-                      }
-                  });
-              }
-
-              private void applyTtsSettings() {
-                  if (!ttsReady || tts == null) return;
-                  SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                  String prefsJson = sp.getString("sound_prefs", "{}");
-                  String gender = "female";
-                  float pitch = 1.16f;
-                  float rate = 0.96f;
-
-                  try {
-                      JSONObject obj = new JSONObject(prefsJson);
-                      gender = obj.optString("gender", "female");
-                      pitch = (float) obj.optDouble("pitch", 1.16);
-                      rate = (float) obj.optDouble("rate", 0.96);
-                  } catch (Exception ignored) {}
-
-                  int res = tts.setLanguage(new Locale("hi", "IN"));
-                  if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                      tts.setLanguage(new Locale("en", "IN"));
-                  } else {
-                      Voice chosen = pickCleanHindiVoice(tts, gender);
-                      if (chosen != null) {
-                          tts.setVoice(chosen);
-                      }
-                  }
-
-                  tts.setPitch(pitch);
-                  tts.setSpeechRate(rate);
-              }
-
-              @Override
-              public int onStartCommand(Intent intent, int flags, int startId) {
-                  if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-                      stopEverything();
-                      stopSelf();
-                      return START_NOT_STICKY;
-                  }
-
-                  String taskJson = intent != null ? intent.getStringExtra("task_json") : "{}";
-                  String title = intent != null ? intent.getStringExtra("task_title") : "PikaDay Alert";
-                  if (taskJson == null) taskJson = "{}";
-                  if (title == null || title.isEmpty()) title = "PikaDay Routine Alert";
-
-                  String voiceLine = "Pika Boy, ab " + title + " ka time ho gaya hai.";
-                  String slotAudioKey = "";
-                  try {
-                      JSONObject tObj = new JSONObject(taskJson);
-                      String v = tObj.optString("voice", "");
-                      if (!v.isEmpty()) voiceLine = v;
-                      slotAudioKey = tObj.optString("customAudioKey", "");
-                  } catch (Exception ignored) {}
-
-                  SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                  sp.edit().putString("pending_alarm_json", taskJson).apply();
-
-                  Intent launchIntent = new Intent(this, MainActivity.class);
-                  launchIntent.putExtra("alarm_task_json", taskJson);
-                  launchIntent.addFlags(
-                      Intent.FLAG_ACTIVITY_NEW_TASK |
-                      Intent.FLAG_ACTIVITY_SINGLE_TOP |
-                      Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                      Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                  );
-
-                  PendingIntent fullScreenPi = PendingIntent.getActivity(
-                      this, 4402, launchIntent,
-                      PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                  );
-
-                  NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                  if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                      NotificationChannel ch = new NotificationChannel(
-                          CHANNEL_ID, "PikaDay Active Alarm", NotificationManager.IMPORTANCE_HIGH
-                      );
-                      ch.setDescription("Plays voice and opens PikaDay screen on schedule");
-                      ch.setSound(null, null);
-                      ch.enableVibration(false);
-                      ch.setBypassDnd(true);
-                      nm.createNotificationChannel(ch);
-                  }
-
-                  Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
-                      .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                      .setContentTitle("PikaDay ♡ " + title)
-                      .setContentText(voiceLine)
-                      .setPriority(NotificationCompat.PRIORITY_MAX)
-                      .setCategory(NotificationCompat.CATEGORY_ALARM)
-                      .setFullScreenIntent(fullScreenPi, true)
-                      .setContentIntent(fullScreenPi)
-                      .setOngoing(true)
-                      .build();
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                      startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-                  } else {
-                      startForeground(NOTIF_ID, notif);
-                  }
-
-                  try {
-                      startActivity(launchIntent);
-                  } catch (Exception ignored) {}
-
-                  // Determine if slot custom audio or global custom audio should play
-                  File audioToPlay = null;
-                  if (!slotAudioKey.isEmpty()) {
-                      File f = getCustomAudioFile(this, slotAudioKey);
-                      if (f != null && f.exists()) audioToPlay = f;
-                  }
-                  if (audioToPlay == null) {
-                      String prefsJson = sp.getString("sound_prefs", "{}");
-                      try {
-                          String preset = new JSONObject(prefsJson).optString("voicePreset", "");
-                          if ("custom_file".equals(preset)) {
-                              File gf = getCustomAudioFile(this, "global_custom");
-                              if (gf != null && gf.exists()) audioToPlay = gf;
-                          }
-                      } catch (Exception ignored) {}
-                  }
-
-                  if (audioToPlay != null && startCustomFileLoop(audioToPlay)) {
-                      return START_NOT_STICKY;
-                  }
-
-                  startRingingLoop(voiceLine);
-                  return START_NOT_STICKY;
-              }
-
-              private boolean startCustomFileLoop(File file) {
-                  stopRingingLoop();
-                  try {
-                      customMediaPlayer = new MediaPlayer();
-                      customMediaPlayer.setAudioAttributes(
-                          new AudioAttributes.Builder()
-                              .setUsage(AudioAttributes.USAGE_ALARM)
-                              .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                              .build()
-                      );
-                      customMediaPlayer.setDataSource(file.getAbsolutePath());
-                      customMediaPlayer.setLooping(true);
-                      customMediaPlayer.prepare();
-                      customMediaPlayer.start();
-                      isRinging = true;
-                      isPlayingCustomFile = true;
-                      vibrateOnce();
-                      return true;
-                  } catch (Exception e) {
-                      if (customMediaPlayer != null) {
-                          try { customMediaPlayer.release(); } catch (Exception ignored) {}
-                          customMediaPlayer = null;
-                      }
-                      return false;
-                  }
-              }
-
-              private void startRingingLoop(String voiceLine) {
-                  stopRingingLoop();
-                  isRinging = true;
-                  isPlayingCustomFile = false;
-                  currentVoiceLine = voiceLine;
-                  applyTtsSettings();
-
-                  loopRunnable = new Runnable() {
-                      @Override
-                      public void run() {
-                          if (!isRinging) return;
-                          vibrateOnce();
-                          playSelectedTune();
-                          loopHandler.postDelayed(() -> {
-                              if (isRinging) speakLine(currentVoiceLine);
-                          }, 1150);
-                          loopHandler.postDelayed(this, 6800);
-                      }
-                  };
-                  loopHandler.post(loopRunnable);
-              }
-
-              private void stopRingingLoop() {
-                  isRinging = false;
-                  isPlayingCustomFile = false;
-                  if (loopHandler != null && loopRunnable != null) {
-                      loopHandler.removeCallbacks(loopRunnable);
-                  }
-                  if (customMediaPlayer != null) {
-                      try {
-                          if (customMediaPlayer.isPlaying()) customMediaPlayer.stop();
-                          customMediaPlayer.release();
-                      } catch (Exception ignored) {}
-                      customMediaPlayer = null;
-                  }
-                  if (tts != null) {
-                      try { tts.stop(); } catch (Exception ignored) {}
-                  }
-                  if (sysRingtone != null) {
-                      try { sysRingtone.stop(); } catch (Exception ignored) {}
-                  }
-              }
-
-              private void stopEverything() {
-                  stopRingingLoop();
-                  SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                  sp.edit().remove("pending_alarm_json").apply();
-              }
-
-              private void vibrateOnce() {
-                  try {
-                      Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                      if (v == null) return;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                          v.vibrate(VibrationEffect.createWaveform(new long[]{0, 350, 180, 350}, -1));
-                      } else {
-                          v.vibrate(600);
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              private void speakLine(String line) {
-                  if (!ttsReady || tts == null || line == null) return;
-                  try {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                          android.os.Bundle params = new android.os.Bundle();
-                          params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
-                          tts.speak(line, TextToSpeech.QUEUE_FLUSH, params, "pikaday_alarm_tts");
-                      } else {
-                          tts.speak(line, TextToSpeech.QUEUE_FLUSH, null);
-                      }
-                  } catch (Exception ignored) {}
-              }
-
-              private void playSelectedTune() {
-                  SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                  String prefsJson = sp.getString("sound_prefs", "{}");
-                  String tune = "chime";
-                  try {
-                      tune = new JSONObject(prefsJson).optString("tune", "chime");
-                  } catch (Exception ignored) {}
-
-                  if ("system".equals(tune)) {
-                      try {
-                          Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-                          if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                          if (sysRingtone != null && sysRingtone.isPlaying()) sysRingtone.stop();
-                          sysRingtone = RingtoneManager.getRingtone(getApplicationContext(), uri);
-                          if (sysRingtone != null) {
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                  sysRingtone.setAudioAttributes(
-                                      new AudioAttributes.Builder()
-                                          .setUsage(AudioAttributes.USAGE_ALARM)
-                                          .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                                          .build()
-                                  );
-                              }
-                              sysRingtone.play();
-                              loopHandler.postDelayed(() -> {
-                                  if (sysRingtone != null && sysRingtone.isPlaying()) sysRingtone.stop();
-                              }, 1050);
-                          }
-                      } catch (Exception ignored) {}
-                      return;
-                  }
-
-                  playPcmTune(this, tune);
-              }
-
-              public static void playPcmTune(Context ctx, String tune) {
-                  new Thread(() -> {
-                      try {
-                          double[][] notes;
-                          if ("musicbox".equals(tune)) {
-                              notes = new double[][]{{659.25, 0.14}, {783.99, 0.14}, {987.77, 0.14}, {1046.5, 0.18}, {987.77, 0.14}, {783.99, 0.25}};
-                          } else if ("bell".equals(tune)) {
-                              notes = new double[][]{{440.0, 0.35}, {880.0, 0.50}};
-                          } else if ("birdie".equals(tune)) {
-                              notes = new double[][]{{1174.66, 0.10}, {1396.91, 0.12}, {0, 0.08}, {1174.66, 0.10}, {1567.98, 0.18}};
-                          } else if ("classic".equals(tune)) {
-                              notes = new double[][]{{880.0, 0.14}, {0, 0.08}, {880.0, 0.14}, {0, 0.08}, {880.0, 0.22}};
-                          } else {
-                              notes = new double[][]{{523.25, 0.15}, {659.25, 0.15}, {783.99, 0.15}, {1046.5, 0.32}};
-                          }
-
-                          int sampleRate = 22050;
-                          int totalSamples = 0;
-                          for (double[] n : notes) totalSamples += (int) (n[1] * sampleRate);
-                          short[] buffer = new short[totalSamples];
-
-                          int pos = 0;
-                          for (double[] n : notes) {
-                              double freq = n[0];
-                              int count = (int) (n[1] * sampleRate);
-                              for (int i = 0; i < count && pos < totalSamples; i++, pos++) {
-                                  if (freq <= 0) {
-                                      buffer[pos] = 0;
-                                  } else {
-                                      double env = Math.min(1.0, i / (0.015 * sampleRate)) * Math.exp(-3.2 * i / count);
-                                      double s = Math.sin(2.0 * Math.PI * freq * i / sampleRate) * 0.75
-                                               + Math.sin(4.0 * Math.PI * freq * i / sampleRate) * 0.25;
-                                      buffer[pos] = (short) (s * env * 26000);
-                                  }
-                              }
-                          }
-
-                          AudioTrack track = new AudioTrack(
-                              new AudioAttributes.Builder()
-                                  .setUsage(AudioAttributes.USAGE_ALARM)
-                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                                  .build(),
-                              new AudioFormat.Builder()
-                                  .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                  .setSampleRate(sampleRate)
-                                  .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                                  .build(),
-                              buffer.length * 2,
-                              AudioTrack.MODE_STATIC,
-                              AudioManager.AUDIO_SESSION_ID_GENERATE
-                          );
-
-                          track.write(buffer, 0, buffer.length);
-                          track.play();
-                          Thread.sleep((long) (totalSamples * 1000.0 / sampleRate) + 120);
-                          track.release();
-                      } catch (Exception ignored) {}
-                  }).start();
-              }
-
-              @Override
-              public void onDestroy() {
-                  stopRingingLoop();
-                  if (tts != null) {
-                      try { tts.shutdown(); } catch (Exception ignored) {}
-                  }
-                  super.onDestroy();
-              }
-
-              @Override
-              public IBinder onBind(Intent intent) {
-                  return null;
-              }
-          }
-          EOF
-
-          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
-          package com.pikaboy.pikaday;
-
-          import android.Manifest;
-          import android.app.AlarmManager;
-          import android.app.KeyguardManager;
-          import android.content.Context;
-          import android.content.Intent;
-          import android.content.SharedPreferences;
-          import android.content.pm.PackageManager;
-          import android.media.AudioAttributes;
-          import android.media.AudioManager;
-          import android.media.MediaPlayer;
-          import android.net.Uri;
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.provider.Settings;
-          import android.speech.tts.TextToSpeech;
-          import android.speech.tts.Voice;
-          import android.util.Base64;
-          import android.view.WindowManager;
-          import android.webkit.JavascriptInterface;
-          import androidx.core.app.ActivityCompat;
-          import androidx.core.content.ContextCompat;
-          import com.getcapacitor.BridgeActivity;
-          import java.io.File;
-          import java.io.FileOutputStream;
-          import java.util.Locale;
-          import org.json.JSONObject;
-
-          public class MainActivity extends BridgeActivity {
-              private TextToSpeech previewTts;
-              private boolean previewTtsReady = false;
-              private MediaPlayer previewPlayer;
-
-              @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-                      setShowWhenLocked(true);
-                      setTurnScreenOn(true);
-                      KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-                      if (km != null) {
-                          km.requestDismissKeyguard(this, null);
-                      }
-                  }
-                  getWindow().addFlags(
-                      WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-                      WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON
-                  );
-
-                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                          ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 201);
-                      }
-                  }
-
-                  previewTts = new TextToSpeech(this, status -> {
-                      if (status == TextToSpeech.SUCCESS && previewTts != null) {
-                          previewTtsReady = true;
-                          applyPreviewTtsPrefs();
-                      }
-                  });
-
-                  if (this.bridge != null && this.bridge.getWebView() != null) {
-                      this.bridge.getWebView().addJavascriptInterface(new PikaBridge(), "PikaNative");
-                  }
-
-                  handleAlarmIntent(getIntent());
-              }
-
-              private void applyPreviewTtsPrefs() {
-                  if (!previewTtsReady || previewTts == null) return;
-                  SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                  String prefsJson = sp.getString("sound_prefs", "{}");
-                  String gender = "female";
-                  float pitch = 1.16f;
-                  float rate = 0.96f;
-                  try {
-                      JSONObject obj = new JSONObject(prefsJson);
-                      gender = obj.optString("gender", "female");
-                      pitch = (float) obj.optDouble("pitch", 1.16);
-                      rate = (float) obj.optDouble("rate", 0.96);
-                  } catch (Exception ignored) {}
-
-                  int res = previewTts.setLanguage(new Locale("hi", "IN"));
-                  if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                      previewTts.setLanguage(new Locale("en", "IN"));
-                  } else {
-                      Voice chosen = AlarmService.pickCleanHindiVoice(previewTts, gender);
-                      if (chosen != null) {
-                          previewTts.setVoice(chosen);
-                      }
-                  }
-
-                  previewTts.setPitch(pitch);
-                  previewTts.setSpeechRate(rate);
-              }
-
-              private void stopPreviewMedia() {
-                  if (previewPlayer != null) {
-                      try {
-                          if (previewPlayer.isPlaying()) previewPlayer.stop();
-                          previewPlayer.release();
-                      } catch (Exception ignored) {}
-                      previewPlayer = null;
-                  }
-              }
-
-              @Override
-              public void onNewIntent(Intent intent) {
-                  super.onNewIntent(intent);
-                  setIntent(intent);
-                  handleAlarmIntent(intent);
-              }
-
-              private void handleAlarmIntent(Intent intent) {
-                  if (intent == null) return;
-                  String json = intent.getStringExtra("alarm_task_json");
-                  if (json != null && !json.isEmpty()) {
-                      SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                      sp.edit().putString("pending_alarm_json", json).apply();
-                      intent.removeExtra("alarm_task_json");
-                      if (this.bridge != null && this.bridge.getWebView() != null) {
-                          final String safeJson = json.replace("\\", "\\\\").replace("'", "\\'");
-                          this.bridge.getWebView().postDelayed(() ->
-                              this.bridge.getWebView().evaluateJavascript(
-                                  "if(window.onNativeAlarmTrigger){window.onNativeAlarmTrigger('" + safeJson + "');}",
-                                  null
-                              ),
-                              350
-                          );
-                      }
-                  }
-              }
-
-              @Override
-              public void onDestroy() {
-                  stopPreviewMedia();
-                  if (previewTts != null) {
-                      previewTts.stop();
-                      previewTts.shutdown();
-                  }
-                  super.onDestroy();
-              }
-
-              public class PikaBridge {
-                  @JavascriptInterface
-                  public void syncAlarms(String alarmsJson) {
-                      AlarmScheduler.syncAlarms(MainActivity.this, alarmsJson);
-                  }
-
-                  @JavascriptInterface
-                  public void saveSoundPrefs(String prefsJson) {
-                      SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                      sp.edit().putString("sound_prefs", prefsJson).apply();
-                  }
-
-                  @JavascriptInterface
-                  public boolean saveCustomAudioFile(String key, String base64Data) {
-                      try {
-                          File outFile = AlarmService.getCustomAudioFile(MainActivity.this, key);
-                          if (outFile == null || base64Data == null || base64Data.isEmpty()) return false;
-                          byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
-                          FileOutputStream fos = new FileOutputStream(outFile);
-                          fos.write(bytes);
-                          fos.flush();
-                          fos.close();
-                          return true;
-                      } catch (Exception e) {
-                          return false;
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void deleteCustomAudioFile(String key) {
-                      try {
-                          File f = AlarmService.getCustomAudioFile(MainActivity.this, key);
-                          if (f != null && f.exists()) f.delete();
-                      } catch (Exception ignored) {}
-                  }
-
-                  @JavascriptInterface
-                  public boolean previewCustomAudio(String key) {
-                      try {
-                          File f = AlarmService.getCustomAudioFile(MainActivity.this, key);
-                          if (f == null || !f.exists()) return false;
-                          stopPreviewMedia();
-                          if (previewTts != null) previewTts.stop();
-                          previewPlayer = new MediaPlayer();
-                          previewPlayer.setAudioAttributes(
-                              new AudioAttributes.Builder()
-                                  .setUsage(AudioAttributes.USAGE_ALARM)
-                                  .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                                  .build()
-                          );
-                          previewPlayer.setDataSource(f.getAbsolutePath());
-                          previewPlayer.prepare();
-                          previewPlayer.start();
-                          return true;
-                      } catch (Exception e) {
-                          return false;
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void speak(String text) {
-                      stopPreviewMedia();
-                      if (previewTtsReady && previewTts != null && text != null) {
-                          applyPreviewTtsPrefs();
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                              android.os.Bundle params = new android.os.Bundle();
-                              params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
-                              previewTts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "pikaday_preview");
-                          } else {
-                              previewTts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
-                          }
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void previewTune(String tuneId) {
-                      stopPreviewMedia();
-                      AlarmService.playPcmTune(MainActivity.this, tuneId);
-                  }
-
-                  @JavascriptInterface
-                  public void startNativeAlarm(String taskJson) {
-                      stopPreviewMedia();
-                      String title = "PikaDay Alert";
-                      try {
-                          title = new JSONObject(taskJson).optString("title", "PikaDay Alert");
-                      } catch (Exception ignored) {}
-                      Intent svc = new Intent(MainActivity.this, AlarmService.class);
-                      svc.setAction(AlarmService.ACTION_START);
-                      svc.putExtra("task_json", taskJson);
-                      svc.putExtra("task_title", title);
-                      ContextCompat.startForegroundService(MainActivity.this, svc);
-                  }
-
-                  @JavascriptInterface
-                  public void stopAlarm() {
-                      stopPreviewMedia();
-                      if (previewTts != null) previewTts.stop();
-                      Intent svc = new Intent(MainActivity.this, AlarmService.class);
-                      svc.setAction(AlarmService.ACTION_STOP);
-                      startService(svc);
-                  }
-
-                  @JavascriptInterface
-                  public String consumePendingAlarm() {
-                      SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
-                      String temp = sp.getString("pending_alarm_json", "");
-                      if (!temp.isEmpty()) {
-                          sp.edit().remove("pending_alarm_json").apply();
-                      }
-                      return temp;
-                  }
-
-                  @JavascriptInterface
-                  public String getPermissionStatus() {
-                      boolean overlay = true;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                          overlay = Settings.canDrawOverlays(MainActivity.this);
-                      }
-                      boolean exactAlarm = true;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                          AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                          if (am != null) exactAlarm = am.canScheduleExactAlarms();
-                      }
-                      boolean notif = true;
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                          notif = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-                      }
-                      return "{\"overlay\":" + overlay + ",\"exactAlarm\":" + exactAlarm + ",\"notif\":" + notif + "}";
-                  }
-
-                  @JavascriptInterface
-                  public void requestNotificationPermission() {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                          ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 201);
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void openOverlaySettings() {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                          Intent i = new Intent(
-                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                              Uri.parse("package:" + getPackageName())
-                          );
-                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(i);
-                      }
-                  }
-
-                  @JavascriptInterface
-                  public void openAlarmSettings() {
-                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                          Intent i = new Intent(
-                              Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                              Uri.parse("package:" + getPackageName())
-                          );
-                          i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                          startActivity(i);
-                      }
-                  }
-              }
-          }
-          EOF
-
-          node -e '
-            const fs = require("fs");
-            const p = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(p, "utf8");
-            const perms = `
-              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
-              <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-              <uses-permission android:name="android.permission.WAKE_LOCK" />
-              <uses-permission android:name="android.permission.VIBRATE" />
-              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-            `;
-            xml = xml.replace("<application", perms + "\n    <application");
-            xml = xml.replace("<activity", "<activity android:showWhenLocked=\"true\" android:turnScreenOn=\"true\"");
-            const comp = `
-              <receiver android:name=".AlarmReceiver" android:enabled="true" android:exported="true" />
-              <service android:name=".AlarmService" android:enabled="true" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-            `;
-            xml = xml.replace("</application>", comp + "\n    </application>");
-            fs.writeFileSync(p, xml);
-          '
-
-      - name: Apply PikaDay App Icon
-        run: |
-          if [ -f icon-512.png ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
-              case "$dir" in
-                *anydpi*) ;;
-                *)
-                  cp icon-512.png "$dir/ic_launcher.png"
-                  cp icon-512.png "$dir/ic_launcher_round.png"
-                  cp icon-512.png "$dir/ic_launcher_foreground.png"
-                  ;;
-              esac
-            done
-
-            mkdir -p android/app/src/main/res/values
-            cat << 'EOF' > android/app/src/main/res/values/ic_launcher_background.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <color name="ic_launcher_background">#E56F67</color>
-          </resources>
-          EOF
-
-            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
-            cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@color/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          EOF
-
-            cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          fi
-
-      - name: Build Debug APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload PikaDay APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PikaDay-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+​on:
+push:
+branches: [ main, master ]
+workflow_dispatch:
+​jobs:
+build-android-apk:
+runs-on: ubuntu-latest
+​steps:
+- name: Checkout Repository
+uses: actions/checkout@v4
+​- name: Setup Node.js 20
+uses: actions/setup-node@v4
+with:
+node-version: '20'
+​- name: Setup Java 17
+uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+​- name: Prepare Web Assets
+run: |
+mkdir -p www
+cp index.html www/
+[ -f manifest.json ] && cp manifest.json www/ || true
+[ -f sw.js ] && cp sw.js www/ || true
+[ -f icon-192.png ] && cp icon-192.png www/ || true
+[ -f icon-512.png ] && cp icon-512.png www/ || true
+​- name: Initialize Capacitor Android Project
+run: |
+npm init -y
+npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+npx cap init "PikaDay" "com.pikaboy.pikaday" --web-dir=www
+npx cap add android
+​- name: Inject Native Lock-Screen Alarm Service, Auto-Boot & Voice Engine
+run: |
+PKG_DIR="android/app/src/main/java/com/pikaboy/pikaday"
+mkdir -p "$PKG_DIR"
+​cat << 'EOF' > "$PKG_DIR/AlarmScheduler.java"
+package com.pikaboy.pikaday;
+​import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import org.json.JSONArray;
+import org.json.JSONObject;
+​public class AlarmScheduler {
+public static final String PREFS = "pikaday_native_prefs";
+​public static void syncAlarms(Context context, String alarmsJson) {
+AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+if (am == null) return;
+​SharedPreferences sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+String oldCodes = sp.getString("req_codes", "");
+if (!oldCodes.isEmpty()) {
+for (String s : oldCodes.split(",")) {
+try {
+int code = Integer.parseInt(s.trim());
+Intent cancelIntent = new Intent(context, AlarmReceiver.class);
+PendingIntent cancelPi = PendingIntent.getBroadcast(
+context, code, cancelIntent,
+PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE
+);
+if (cancelPi != null) {
+am.cancel(cancelPi);
+cancelPi.cancel();
+}
+} catch (Exception ignored) {}
+}
+}
+​StringBuilder newCodes = new StringBuilder();
+long now = System.currentTimeMillis();
+long dayMs = 24L * 60L * 60L * 1000L;
+​try {
+JSONArray arr = new JSONArray(alarmsJson);
+for (int i = 0; i < arr.length(); i++) {
+JSONObject obj = arr.getJSONObject(i);
+int reqCode = obj.getInt("reqCode");
+long triggerAt = obj.getLong("triggerAtMillis");
+String title = obj.optString("title", "PikaDay Alert");
+String taskJson = obj.optString("taskJson", "{}");
+​// Advance recurring daily slots (reqCode < 9000) into the future after phone reboot
+if (reqCode < 9000) {
+while (triggerAt <= now + 1000L) {
+triggerAt += dayMs;
+}
+} else if (triggerAt <= now) {
+continue;
+}
+​Intent intent = new Intent(context, AlarmReceiver.class);
+intent.putExtra("task_json", taskJson);
+intent.putExtra("task_title", title);
+intent.putExtra("req_code", reqCode);
+​PendingIntent pi = PendingIntent.getBroadcast(
+context, reqCode, intent,
+PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+);
+​if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+PendingIntent showPi = PendingIntent.getActivity(
+context, reqCode, new Intent(context, MainActivity.class),
+PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+);
+AlarmManager.AlarmClockInfo clockInfo = new AlarmManager.AlarmClockInfo(triggerAt, showPi);
+am.setAlarmClock(clockInfo, pi);
+} else {
+am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+}
+​if (newCodes.length() > 0) newCodes.append(",");
+newCodes.append(reqCode);
+}
+} catch (Exception ignored) {}
+​sp.edit()
+.putString("req_codes", newCodes.toString())
+.putString("saved_alarms_json", alarmsJson)
+.apply();
+}
+}
+EOF
+​cat << 'EOF' > "$PKG_DIR/BootReceiver.java"
+package com.pikaboy.pikaday;
+​import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+​public class BootReceiver extends BroadcastReceiver {
+@Override
+public void onReceive(Context context, Intent intent) {
+if (intent == null || intent.getAction() == null) return;
+String action = intent.getAction();
+if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+|| "android.intent.action.QUICKBOOT_POWERON".equals(action)
+|| Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+SharedPreferences sp = context.getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+String savedJson = sp.getString("saved_alarms_json", "");
+if (savedJson != null && !savedJson.isEmpty()) {
+AlarmScheduler.syncAlarms(context, savedJson);
+}
+}
+}
+}
+EOF
+​cat << 'EOF' > "$PKG_DIR/AlarmReceiver.java"
+package com.pikaboy.pikaday;
+​import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.PowerManager;
+import androidx.core.content.ContextCompat;
+​public class AlarmReceiver extends BroadcastReceiver {
+@Override
+public void onReceive(Context context, Intent intent) {
+PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+if (pm != null) {
+@SuppressWarnings("deprecation")
+PowerManager.WakeLock wl = pm.newWakeLock(
+PowerManager.SCREEN_BRIGHT_WAKE_LOCK |
+PowerManager.ACQUIRE_CAUSES_WAKEUP |
+PowerManager.ON_AFTER_RELEASE,
+"PikaDay:ScreenWakeLock"
+);
+wl.acquire(15000);
+}
+​String taskJson = intent.getStringExtra("task_json");
+String title = intent.getStringExtra("task_title");
+int reqCode = intent.getIntExtra("req_code", 1001);
+​Intent svcIntent = new Intent(context, AlarmService.class);
+svcIntent.setAction(AlarmService.ACTION_START);
+svcIntent.putExtra("task_json", taskJson != null ? taskJson : "{}");
+svcIntent.putExtra("task_title", title != null ? title : "PikaDay Alert");
+svcIntent.putExtra("req_code", reqCode);
+​ContextCompat.startForegroundService(context, svcIntent);
+}
+}
+EOF
+​cat << 'EOF' > "$PKG_DIR/AlarmService.java"
+package com.pikaboy.pikaday;
+​import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
+import android.media.MediaPlayer;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import androidx.core.app.NotificationCompat;
+import java.io.File;
+import java.util.Locale;
+import org.json.JSONObject;
+​public class AlarmService extends Service {
+public static final String ACTION_START = "com.pikaboy.pikaday.START_ALARM";
+public static final String ACTION_STOP = "com.pikaboy.pikaday.STOP_ALARM";
+private static final String CHANNEL_ID = "pikaday_alarm_fg_channel";
+private static final int NOTIF_ID = 4401;
+​private TextToSpeech tts;
+private boolean ttsReady = false;
+private Ringtone sysRingtone;
+private MediaPlayer customMediaPlayer;
+private Handler loopHandler;
+private Runnable loopRunnable;
+private String currentVoiceLine = "";
+private boolean isRinging = false;
+private boolean isPlayingCustomFile = false;
+​public static File getCustomAudioFile(Context ctx, String key) {
+if (key == null || key.isEmpty()) return null;
+String safe = key.replaceAll("[^a-zA-Z0-9_-]", "");
+if (safe.isEmpty()) return null;
+File dir = new File(ctx.getFilesDir(), "custom_audio");
+if (!dir.exists()) dir.mkdirs();
+return new File(dir, safe + ".audio");
+}
+​public static Voice pickCleanHindiVoice(TextToSpeech engine, String gender) {
+if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || engine == null) return null;
+try {
+Voice offlineMatch = null;
+Voice anyHindiMatch = null;
+Voice fallbackHindi = null;
+​for (Voice v : engine.getVoices()) {
+Locale loc = v.getLocale();
+if (loc == null) continue;
+if (!"hi".equalsIgnoreCase(loc.getLanguage())) continue;
+​if (fallbackHindi == null && !v.isNetworkConnectionRequired()) {
+fallbackHindi = v;
+} else if (fallbackHindi == null) {
+fallbackHindi = v;
+}
+​String vName = v.getName().toLowerCase();
+boolean matchesGender = false;
+if ("female".equals(gender)) {
+matchesGender = vName.contains("female") || vName.contains("hia") || vName.contains("hic") || vName.contains("hie");
+} else {
+matchesGender = vName.contains("male") || vName.contains("hid") || vName.contains("hif");
+}
+​if (matchesGender) {
+if (!v.isNetworkConnectionRequired()) {
+offlineMatch = v;
+break;
+} else if (anyHindiMatch == null) {
+anyHindiMatch = v;
+}
+}
+}
+​if (offlineMatch != null) return offlineMatch;
+if (anyHindiMatch != null) return anyHindiMatch;
+return fallbackHindi;
+} catch (Exception ignored) {}
+return null;
+}
+​@Override
+public void onCreate() {
+super.onCreate();
+loopHandler = new Handler(Looper.getMainLooper());
+tts = new TextToSpeech(this, status -> {
+if (status == TextToSpeech.SUCCESS && tts != null) {
+ttsReady = true;
+applyTtsSettings();
+if (isRinging && !isPlayingCustomFile && currentVoiceLine != null && !currentVoiceLine.isEmpty()) {
+speakLine(currentVoiceLine);
+}
+}
+});
+}
+​private void applyTtsSettings() {
+if (!ttsReady || tts == null) return;
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+String prefsJson = sp.getString("sound_prefs", "{}");
+String gender = "female";
+float pitch = 1.16f;
+float rate = 0.96f;
+​try {
+JSONObject obj = new JSONObject(prefsJson);
+gender = obj.optString("gender", "female");
+pitch = (float) obj.optDouble("pitch", 1.16);
+rate = (float) obj.optDouble("rate", 0.96);
+} catch (Exception ignored) {}
+​int res = tts.setLanguage(new Locale("hi", "IN"));
+if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+tts.setLanguage(new Locale("en", "IN"));
+} else {
+Voice chosen = pickCleanHindiVoice(tts, gender);
+if (chosen != null) {
+tts.setVoice(chosen);
+}
+}
+​tts.setPitch(pitch);
+tts.setSpeechRate(rate);
+}
+​@Override
+public int onStartCommand(Intent intent, int flags, int startId) {
+if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+stopEverything();
+stopSelf();
+return START_NOT_STICKY;
+}
+​String taskJson = intent != null ? intent.getStringExtra("task_json") : "{}";
+String title = intent != null ? intent.getStringExtra("task_title") : "PikaDay Alert";
+if (taskJson == null) taskJson = "{}";
+if (title == null || title.isEmpty()) title = "PikaDay Routine Alert";
+​String voiceLine = "Ab " + title + " ka time ho gaya hai.";
+String slotAudioKey = "";
+try {
+JSONObject tObj = new JSONObject(taskJson);
+String v = tObj.optString("voice", "");
+if (!v.isEmpty()) voiceLine = v;
+slotAudioKey = tObj.optString("customAudioKey", "");
+} catch (Exception ignored) {}
+​SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+sp.edit().putString("pending_alarm_json", taskJson).apply();
+​Intent launchIntent = new Intent(this, MainActivity.class);
+launchIntent.putExtra("alarm_task_json", taskJson);
+launchIntent.addFlags(
+Intent.FLAG_ACTIVITY_NEW_TASK |
+Intent.FLAG_ACTIVITY_SINGLE_TOP |
+Intent.FLAG_ACTIVITY_CLEAR_TOP |
+Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+);
+​PendingIntent fullScreenPi = PendingIntent.getActivity(
+this, 4402, launchIntent,
+PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+);
+​NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+if (nm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+NotificationChannel ch = new NotificationChannel(
+CHANNEL_ID, "PikaDay Active Alarm", NotificationManager.IMPORTANCE_HIGH
+);
+ch.setDescription("Plays voice and opens PikaDay screen on schedule");
+ch.setSound(null, null);
+ch.enableVibration(false);
+ch.setBypassDnd(true);
+nm.createNotificationChannel(ch);
+}
+​Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
+.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+.setContentTitle("PikaDay ♡ " + title)
+.setContentText(voiceLine)
+.setPriority(NotificationCompat.PRIORITY_MAX)
+.setCategory(NotificationCompat.CATEGORY_ALARM)
+.setFullScreenIntent(fullScreenPi, true)
+.setContentIntent(fullScreenPi)
+.setOngoing(true)
+.build();
+​if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+} else {
+startForeground(NOTIF_ID, notif);
+}
+​try {
+startActivity(launchIntent);
+} catch (Exception ignored) {}
+​File audioToPlay = null;
+if (!slotAudioKey.isEmpty()) {
+File f = getCustomAudioFile(this, slotAudioKey);
+if (f != null && f.exists()) audioToPlay = f;
+}
+if (audioToPlay == null) {
+String prefsJson = sp.getString("sound_prefs", "{}");
+try {
+String preset = new JSONObject(prefsJson).optString("voicePreset", "");
+if ("custom_file".equals(preset)) {
+File gf = getCustomAudioFile(this, "global_custom");
+if (gf != null && gf.exists()) audioToPlay = gf;
+}
+} catch (Exception ignored) {}
+}
+​if (audioToPlay != null && startCustomFileLoop(audioToPlay)) {
+return START_NOT_STICKY;
+}
+​startRingingLoop(voiceLine);
+return START_NOT_STICKY;
+}
+​private boolean startCustomFileLoop(File file) {
+stopRingingLoop();
+try {
+customMediaPlayer = new MediaPlayer();
+customMediaPlayer.setAudioAttributes(
+new AudioAttributes.Builder()
+.setUsage(AudioAttributes.USAGE_ALARM)
+.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+.build()
+);
+customMediaPlayer.setDataSource(file.getAbsolutePath());
+customMediaPlayer.setLooping(true);
+customMediaPlayer.prepare();
+customMediaPlayer.start();
+isRinging = true;
+isPlayingCustomFile = true;
+vibrateOnce();
+return true;
+} catch (Exception e) {
+if (customMediaPlayer != null) {
+try { customMediaPlayer.release(); } catch (Exception ignored) {}
+customMediaPlayer = null;
+}
+return false;
+}
+}
+​private void startRingingLoop(String voiceLine) {
+stopRingingLoop();
+isRinging = true;
+isPlayingCustomFile = false;
+currentVoiceLine = voiceLine;
+applyTtsSettings();
+​loopRunnable = new Runnable() {
+@Override
+public void run() {
+if (!isRinging) return;
+vibrateOnce();
+playSelectedTune();
+loopHandler.postDelayed(() -> {
+if (isRinging) speakLine(currentVoiceLine);
+}, 1150);
+loopHandler.postDelayed(this, 6800);
+}
+};
+loopHandler.post(loopRunnable);
+}
+​private void stopRingingLoop() {
+isRinging = false;
+isPlayingCustomFile = false;
+if (loopHandler != null && loopRunnable != null) {
+loopHandler.removeCallbacks(loopRunnable);
+}
+if (customMediaPlayer != null) {
+try {
+if (customMediaPlayer.isPlaying()) customMediaPlayer.stop();
+customMediaPlayer.release();
+} catch (Exception ignored) {}
+customMediaPlayer = null;
+}
+if (tts != null) {
+try { tts.stop(); } catch (Exception ignored) {}
+}
+if (sysRingtone != null) {
+try { sysRingtone.stop(); } catch (Exception ignored) {}
+}
+}
+​private void stopEverything() {
+stopRingingLoop();
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+sp.edit().remove("pending_alarm_json").apply();
+}
+​private void vibrateOnce() {
+try {
+Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+if (v == null) return;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+v.vibrate(VibrationEffect.createWaveform(new long[]{0, 350, 180, 350}, -1));
+} else {
+v.vibrate(600);
+}
+} catch (Exception ignored) {}
+}
+​private void speakLine(String line) {
+if (!ttsReady || tts == null || line == null) return;
+try {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+android.os.Bundle params = new android.os.Bundle();
+params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
+tts.speak(line, TextToSpeech.QUEUE_FLUSH, params, "pikaday_alarm_tts");
+} else {
+tts.speak(line, TextToSpeech.QUEUE_FLUSH, null);
+}
+} catch (Exception ignored) {}
+}
+​private void playSelectedTune() {
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+String prefsJson = sp.getString("sound_prefs", "{}");
+String tune = "chime";
+try {
+tune = new JSONObject(prefsJson).optString("tune", "chime");
+} catch (Exception ignored) {}
+​if ("system".equals(tune)) {
+try {
+Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+if (sysRingtone != null && sysRingtone.isPlaying()) sysRingtone.stop();
+sysRingtone = RingtoneManager.getRingtone(getApplicationContext(), uri);
+if (sysRingtone != null) {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+sysRingtone.setAudioAttributes(
+new AudioAttributes.Builder()
+.setUsage(AudioAttributes.USAGE_ALARM)
+.setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+.build()
+);
+}
+sysRingtone.play();
+loopHandler.postDelayed(() -> {
+if (sysRingtone != null && sysRingtone.isPlaying()) sysRingtone.stop();
+}, 1050);
+}
+} catch (Exception ignored) {}
+return;
+}
+​playPcmTune(this, tune);
+}
+​public static void playPcmTune(Context ctx, String tune) {
+new Thread(() -> {
+try {
+double[][] notes;
+if ("musicbox".equals(tune)) {
+notes = new double[][]{{659.25, 0.14}, {783.99, 0.14}, {987.77, 0.14}, {1046.5, 0.18}, {987.77, 0.14}, {783.99, 0.25}};
+} else if ("bell".equals(tune)) {
+notes = new double[][]{{440.0, 0.35}, {880.0, 0.50}};
+} else if ("birdie".equals(tune)) {
+notes = new double[][]{{1174.66, 0.10}, {1396.91, 0.12}, {0, 0.08}, {1174.66, 0.10}, {1567.98, 0.18}};
+} else if ("classic".equals(tune)) {
+notes = new double[][]{{880.0, 0.14}, {0, 0.08}, {880.0, 0.14}, {0, 0.08}, {880.0, 0.22}};
+} else {
+notes = new double[][]{{523.25, 0.15}, {659.25, 0.15}, {783.99, 0.15}, {1046.5, 0.32}};
+}
+​int sampleRate = 22050;
+int totalSamples = 0;
+for (double[] n : notes) totalSamples += (int) (n[1] * sampleRate);
+short[] buffer = new short[totalSamples];
+​int pos = 0;
+for (double[] n : notes) {
+double freq = n[0];
+int count = (int) (n[1] * sampleRate);
+for (int i = 0; i < count && pos < totalSamples; i++, pos++) {
+if (freq <= 0) {
+buffer[pos] = 0;
+} else {
+double env = Math.min(1.0, i / (0.015 * sampleRate)) * Math.exp(-3.2 * i / count);
+double s = Math.sin(2.0 * Math.PI * freq * i / sampleRate) * 0.75
++ Math.sin(4.0 * Math.PI * freq * i / sampleRate) * 0.25;
+buffer[pos] = (short) (s * env * 26000);
+}
+}
+}
+​AudioTrack track = new AudioTrack(
+new AudioAttributes.Builder()
+.setUsage(AudioAttributes.USAGE_ALARM)
+.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+.build(),
+new AudioFormat.Builder()
+.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+.setSampleRate(sampleRate)
+.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+.build(),
+buffer.length * 2,
+AudioTrack.MODE_STATIC,
+AudioManager.AUDIO_SESSION_ID_GENERATE
+);
+​track.write(buffer, 0, buffer.length);
+track.play();
+Thread.sleep((long) (totalSamples * 1000.0 / sampleRate) + 120);
+track.release();
+} catch (Exception ignored) {}
+}).start();
+}
+​@Override
+public void onDestroy() {
+stopRingingLoop();
+if (tts != null) {
+try { tts.shutdown(); } catch (Exception ignored) {}
+}
+super.onDestroy();
+}
+​@Override
+public IBinder onBind(Intent intent) {
+return null;
+}
+}
+EOF
+​cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+package com.pikaboy.pikaday;
+​import android.Manifest;
+import android.app.AlarmManager;
+import android.app.KeyguardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
+import android.util.Base64;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.Locale;
+import org.json.JSONObject;
+​public class MainActivity extends BridgeActivity {
+private TextToSpeech previewTts;
+private boolean previewTtsReady = false;
+private MediaPlayer previewPlayer;
+​@Override
+public void onCreate(Bundle savedInstanceState) {
+super.onCreate(savedInstanceState);
+​if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+setShowWhenLocked(true);
+setTurnScreenOn(true);
+KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+if (km != null) {
+km.requestDismissKeyguard(this, null);
+}
+}
+getWindow().addFlags(WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
+​if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 201);
+}
+}
+​previewTts = new TextToSpeech(this, status -> {
+if (status == TextToSpeech.SUCCESS && previewTts != null) {
+previewTtsReady = true;
+applyPreviewTtsPrefs();
+}
+});
+​if (this.bridge != null && this.bridge.getWebView() != null) {
+this.bridge.getWebView().addJavascriptInterface(new PikaBridge(), "PikaNative");
+}
+​handleAlarmIntent(getIntent());
+}
+​private void applyPreviewTtsPrefs() {
+if (!previewTtsReady || previewTts == null) return;
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+String prefsJson = sp.getString("sound_prefs", "{}");
+String gender = "female";
+float pitch = 1.16f;
+float rate = 0.96f;
+try {
+JSONObject obj = new JSONObject(prefsJson);
+gender = obj.optString("gender", "female");
+pitch = (float) obj.optDouble("pitch", 1.16);
+rate = (float) obj.optDouble("rate", 0.96);
+} catch (Exception ignored) {}
+​int res = previewTts.setLanguage(new Locale("hi", "IN"));
+if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+previewTts.setLanguage(new Locale("en", "IN"));
+} else {
+Voice chosen = AlarmService.pickCleanHindiVoice(previewTts, gender);
+if (chosen != null) {
+previewTts.setVoice(chosen);
+}
+}
+​previewTts.setPitch(pitch);
+previewTts.setSpeechRate(rate);
+}
+​private void stopPreviewMedia() {
+if (previewPlayer != null) {
+try {
+if (previewPlayer.isPlaying()) previewPlayer.stop();
+previewPlayer.release();
+} catch (Exception ignored) {}
+previewPlayer = null;
+}
+}
+​@Override
+public void onNewIntent(Intent intent) {
+super.onNewIntent(intent);
+setIntent(intent);
+handleAlarmIntent(intent);
+}
+​private void handleAlarmIntent(Intent intent) {
+if (intent == null) return;
+String json = intent.getStringExtra("alarm_task_json");
+if (json != null && !json.isEmpty()) {
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+sp.edit().putString("pending_alarm_json", json).apply();
+intent.removeExtra("alarm_task_json");
+if (this.bridge != null && this.bridge.getWebView() != null) {
+final String safeJson = json.replace("\", "\\").replace("'", "\'");
+this.bridge.getWebView().postDelayed(() ->
+this.bridge.getWebView().evaluateJavascript(
+"if(window.onNativeAlarmTrigger){window.onNativeAlarmTrigger('" + safeJson + "');}",
+null
+),
+350
+);
+}
+}
+}
+​@Override
+public void onDestroy() {
+stopPreviewMedia();
+if (previewTts != null) {
+previewTts.stop();
+previewTts.shutdown();
+}
+super.onDestroy();
+}
+​public class PikaBridge {
+@JavascriptInterface
+public void syncAlarms(String alarmsJson) {
+AlarmScheduler.syncAlarms(MainActivity.this, alarmsJson);
+}
+​@JavascriptInterface
+public void saveSoundPrefs(String prefsJson) {
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+sp.edit().putString("sound_prefs", prefsJson).apply();
+}
+​@JavascriptInterface
+public void setKeepScreenOn(boolean keepOn) {
+runOnUiThread(() -> {
+if (keepOn) {
+getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+} else {
+getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+}
+});
+}
+​@JavascriptInterface
+public boolean saveCustomAudioFile(String key, String base64Data) {
+try {
+File outFile = AlarmService.getCustomAudioFile(MainActivity.this, key);
+if (outFile == null || base64Data == null || base64Data.isEmpty()) return false;
+byte[] bytes = Base64.decode(base64Data, Base64.DEFAULT);
+FileOutputStream fos = new FileOutputStream(outFile);
+fos.write(bytes);
+fos.flush();
+fos.close();
+return true;
+} catch (Exception e) {
+return false;
+}
+}
+​@JavascriptInterface
+public void deleteCustomAudioFile(String key) {
+try {
+File f = AlarmService.getCustomAudioFile(MainActivity.this, key);
+if (f != null && f.exists()) f.delete();
+} catch (Exception ignored) {}
+}
+​@JavascriptInterface
+public boolean previewCustomAudio(String key) {
+try {
+File f = AlarmService.getCustomAudioFile(MainActivity.this, key);
+if (f == null || !f.exists()) return false;
+stopPreviewMedia();
+if (previewTts != null) previewTts.stop();
+previewPlayer = new MediaPlayer();
+previewPlayer.setAudioAttributes(
+new AudioAttributes.Builder()
+.setUsage(AudioAttributes.USAGE_ALARM)
+.setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+.build()
+);
+previewPlayer.setDataSource(f.getAbsolutePath());
+previewPlayer.prepare();
+previewPlayer.start();
+return true;
+} catch (Exception e) {
+return false;
+}
+}
+​@JavascriptInterface
+public void speak(String text) {
+stopPreviewMedia();
+if (previewTtsReady && previewTts != null && text != null) {
+applyPreviewTtsPrefs();
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+android.os.Bundle params = new android.os.Bundle();
+params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
+previewTts.speak(text, TextToSpeech.QUEUE_FLUSH, params, "pikaday_preview");
+} else {
+previewTts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+}
+}
+}
+​@JavascriptInterface
+public void previewTune(String tuneId) {
+stopPreviewMedia();
+AlarmService.playPcmTune(MainActivity.this, tuneId);
+}
+​@JavascriptInterface
+public void startNativeAlarm(String taskJson) {
+stopPreviewMedia();
+String title = "PikaDay Alert";
+try {
+title = new JSONObject(taskJson).optString("title", "PikaDay Alert");
+} catch (Exception ignored) {}
+Intent svc = new Intent(MainActivity.this, AlarmService.class);
+svc.setAction(AlarmService.ACTION_START);
+svc.putExtra("task_json", taskJson);
+svc.putExtra("task_title", title);
+ContextCompat.startForegroundService(MainActivity.this, svc);
+}
+​@JavascriptInterface
+public void stopAlarm() {
+stopPreviewMedia();
+if (previewTts != null) previewTts.stop();
+Intent svc = new Intent(MainActivity.this, AlarmService.class);
+svc.setAction(AlarmService.ACTION_STOP);
+startService(svc);
+}
+​@JavascriptInterface
+public String consumePendingAlarm() {
+SharedPreferences sp = getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+String temp = sp.getString("pending_alarm_json", "");
+if (!temp.isEmpty()) {
+sp.edit().remove("pending_alarm_json").apply();
+}
+return temp;
+}
+​@JavascriptInterface
+public String getPermissionStatus() {
+boolean overlay = true;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+overlay = Settings.canDrawOverlays(MainActivity.this);
+}
+boolean exactAlarm = true;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+if (am != null) exactAlarm = am.canScheduleExactAlarms();
+}
+boolean notif = true;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+notif = ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+}
+boolean battery = true;
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+if (pm != null) battery = pm.isIgnoringBatteryOptimizations(getPackageName());
+}
+return "{"overlay":" + overlay + ","exactAlarm":" + exactAlarm + ","notif":" + notif + ","battery":" + battery + "}";
+}
+​@JavascriptInterface
+public void requestNotificationPermission() {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 201);
+}
+}
+​@JavascriptInterface
+public void openOverlaySettings() {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+Intent i = new Intent(
+Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+Uri.parse("package:" + getPackageName())
+);
+i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+startActivity(i);
+}
+}
+​@JavascriptInterface
+public void openAlarmSettings() {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+Intent i = new Intent(
+Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+Uri.parse("package:" + getPackageName())
+);
+i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+startActivity(i);
+}
+}
+​@JavascriptInterface
+public void openBatterySettings() {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+try {
+Intent i = new Intent(
+Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+Uri.parse("package:" + getPackageName())
+);
+i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+startActivity(i);
+} catch (Exception e) {
+Intent fallback = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+startActivity(fallback);
+}
+}
+}
+}
+}
+EOF
+​node -e '
+const fs = require("fs");
+const p = "android/app/src/main/AndroidManifest.xml";
+let xml = fs.readFileSync(p, "utf8");
+const perms = <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" /> <uses-permission android:name="android.permission.USE_EXACT_ALARM" /> <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" /> <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <uses-permission android:name="android.permission.WAKE_LOCK" /> <uses-permission android:name="android.permission.VIBRATE" /> <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" /> <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /> <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />;
+xml = xml.replace("<application", perms + "\n    <application");
+xml = xml.replace("<activity", "<activity android:showWhenLocked="true" android:turnScreenOn="true"");
+const comp = <receiver android:name=".AlarmReceiver" android:enabled="true" android:exported="true" /> <receiver android:name=".BootReceiver" android:enabled="true" android:exported="true"> <intent-filter> <action android:name="android.intent.action.BOOT_COMPLETED" /> <action android:name="android.intent.action.QUICKBOOT_POWERON" /> <action android:name="android.intent.action.MY_PACKAGE_REPLACED" /> </intent-filter> </receiver> <service android:name=".AlarmService" android:enabled="true" android:exported="false" android:foregroundServiceType="mediaPlayback" />;
+xml = xml.replace("</application>", comp + "\n    </application>");
+fs.writeFileSync(p, xml);
+'
+​- name: Apply PikaDay App Icon
+run: |
+if [ -f icon-512.png ]; then
+for dir in android/app/src/main/res/mipmap-*; do
+case "$dir" in
+anydpi) ;;
+*)
+cp icon-512.png "$dir/ic_launcher.png"
+cp icon-512.png "$dir/ic_launcher_round.png"
+cp icon-512.png "$dir/ic_launcher_foreground.png"
+;;
+esac
+done
+​mkdir -p android/app/src/main/res/values
+cat << 'EOF' > android/app/src/main/res/values/ic_launcher_background.xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<color name="ic_launcher_background">#E56F67</color>
+</resources>
+EOF
+​mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+<background android:drawable="@color/ic_launcher_background"/>
+<foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+EOF
+​cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+fi
+​- name: Build Debug APK
+run: |
+cd android
+chmod +x gradlew
+./gradlew assembleDebug
+​- name: Upload PikaDay APK
+uses: actions/upload-artifact@v4
+with:
+name: PikaDay-APK
+path: android/app/build/outputs/apk/debug/app-debug.apk
