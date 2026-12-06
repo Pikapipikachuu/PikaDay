@@ -37,6 +37,16 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input,
+    textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
     }
 
     body {
@@ -532,11 +542,34 @@
     }
 
     .batch-card {
+      position: relative;
       background: var(--paper);
       border: 1.5px solid var(--border);
       border-radius: 24px;
       padding: 11px;
       box-shadow: var(--shadow);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .batch-card.is-dragging {
+      z-index: 45;
+      border: 2px dashed var(--sage);
+      box-shadow: 0 18px 38px rgba(59, 51, 48, 0.22);
+    }
+
+    .drag-lift-pill {
+      display: none;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: var(--sage);
+      color: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .batch-card.is-dragging .drag-lift-pill {
+      display: inline-block;
     }
 
     .batch-inner {
@@ -1895,7 +1928,7 @@
 
       <div class="batch-list" id="dailyWorkList"></div>
       <div class="work-helper-tip" id="workHelperTip">
-        Example list hai — apna batch/chapter "+ Work" se add karo ya right swipe karke hatao ✦
+        2 sec hold = batch upar-neeche • Right swipe = delete ✦
       </div>
     </section>
 
@@ -2201,6 +2234,14 @@
   </div>
 
   <script>
+    /* Prevent browser long-press Copy / Select All menu outside inputs */
+    document.addEventListener("contextmenu", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag !== "input" && tag !== "textarea") {
+        e.preventDefault();
+      }
+    });
+
     const ICONS = {
       wake: "☀️",
       study: "📚",
@@ -3027,7 +3068,123 @@
       closeDrawer();
     }
 
-    /* ================= DAILY WORK (BATCH -> SUBJECT -> CHAPTER) LOGIC ================= */
+    /* ================= DAILY WORK (BATCH -> SUBJECT -> CHAPTER + 2s DRAG REORDER) ================= */
+    function attachBatchLongPressDrag(card, listContainer) {
+      let holdTimer = null;
+      let startX = 0;
+      let startY = 0;
+      let anchorY = 0;
+      let isDragging = false;
+
+      card.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        // Ignore direct taps on action buttons
+        if (e.target.closest("button")) return;
+
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        anchorY = startY;
+        isDragging = false;
+
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          isDragging = true;
+          card.classList.add("is-dragging");
+          if (navigator.vibrate) {
+            try { navigator.vibrate(50); } catch (err) {}
+          }
+        }, 2000);
+      }, { passive: true });
+
+      card.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+
+        if (!isDragging) {
+          // Cancel 2s hold if user scrolls or swipes horizontally
+          if (Math.abs(touch.clientX - startX) > 10 || Math.abs(touch.clientY - startY) > 10) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          return;
+        }
+
+        e.preventDefault();
+        const dy = touch.clientY - anchorY;
+        card.style.transform = `translateY(${dy}px) scale(1.015)`;
+
+        const cards = [...listContainer.querySelectorAll(".batch-card")];
+        const curIdx = cards.indexOf(card);
+
+        // Swap upward if finger passes previous card midpoint
+        if (curIdx > 0) {
+          const prevCard = cards[curIdx - 1];
+          const prevRect = prevCard.getBoundingClientRect();
+          if (touch.clientY < prevRect.top + prevRect.height * 0.52) {
+            const oldTop = card.getBoundingClientRect().top;
+            listContainer.insertBefore(card, prevCard);
+            const newTop = card.getBoundingClientRect().top;
+            anchorY += (newTop - oldTop);
+            card.style.transform = `translateY(${touch.clientY - anchorY}px) scale(1.015)`;
+          }
+        }
+
+        // Swap downward if finger passes next card midpoint
+        if (curIdx < cards.length - 1) {
+          const nextCard = cards[curIdx + 1];
+          const nextRect = nextCard.getBoundingClientRect();
+          if (touch.clientY > nextRect.top + nextRect.height * 0.48) {
+            const oldTop = card.getBoundingClientRect().top;
+            listContainer.insertBefore(nextCard, card);
+            const newTop = card.getBoundingClientRect().top;
+            anchorY += (newTop - oldTop);
+            card.style.transform = `translateY(${touch.clientY - anchorY}px) scale(1.015)`;
+          }
+        }
+      }, { passive: false });
+
+      const finishDrag = () => {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+        if (!isDragging) return;
+
+        isDragging = false;
+        lastSwipedAt = Date.now();
+        card.classList.remove("is-dragging");
+        card.style.transform = "";
+
+        // Persist the new batch order into state.dailyWork
+        const orderedBatchNames = [...listContainer.querySelectorAll(".batch-card")]
+          .map(el => el.dataset.batch);
+
+        const buckets = {};
+        orderedBatchNames.forEach(b => { buckets[b] = []; });
+        const leftovers = [];
+
+        (state.dailyWork || []).forEach(it => {
+          const bName = (it.batch || "General").trim();
+          if (buckets[bName]) {
+            buckets[bName].push(it);
+          } else {
+            leftovers.push(it);
+          }
+        });
+
+        const reordered = [];
+        orderedBatchNames.forEach(b => {
+          reordered.push(...buckets[b]);
+        });
+        reordered.push(...leftovers);
+
+        state.dailyWork = reordered;
+        saveState();
+        renderDailyWork();
+      };
+
+      card.addEventListener("touchend", finishDrag);
+      card.addEventListener("touchcancel", finishDrag);
+    }
+
     function renderDailyWork() {
       const items = state.dailyWork || [];
       const totalLec = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.remaining) || 0)), 0);
@@ -3077,6 +3234,7 @@
 
         const card = document.createElement("div");
         card.className = "batch-card";
+        card.dataset.batch = batchName;
 
         const inner = document.createElement("div");
         inner.className = "batch-inner";
@@ -3087,6 +3245,7 @@
           <div class="batch-title-wrap">
             <span class="batch-name">${escapeHtml(batchName)}</span>
             <span class="batch-count-pill">${batchLecLeft > 0 ? `${batchLecLeft} lec bache` : "All Done ♡"}</span>
+            <span class="drag-lift-pill">↕️ Move</span>
           </div>
           <button class="batch-quick-add" onclick="openWorkModal(null, '${escapeAttr(batchName)}', '')">+ Add</button>
         `;
@@ -3181,6 +3340,7 @@
         });
 
         card.appendChild(inner);
+        attachBatchLongPressDrag(card, listEl);
         listEl.appendChild(card);
       });
     }
