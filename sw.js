@@ -1,4 +1,4 @@
-const CACHE_NAME = "pikaday-cache-v5";
+const CACHE_NAME = "pikaday-cache-v6";
 const ASSETS = [
   "./",
   "./index.html",
