@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,7 +134,7 @@
     .container {
       max-width: 500px;
       margin: 0 auto;
-      padding: 4px 16px 36px;
+      padding: 4px 16px 26px;
     }
 
     .page {
@@ -964,6 +965,34 @@
       font-size: 0.96rem;
       color: #8C7870;
       margin-top: 12px;
+    }
+
+    /* Bottom Made by PikaBoy & Privacy Policy Footer */
+    .app-bottom-bar {
+      margin-top: 22px;
+      padding-top: 11px;
+      border-top: 1px dashed #E5D6CC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .app-bottom-bar a {
+      color: #7D645D;
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .app-bottom-bar a:active {
+      color: var(--sage-dark);
     }
 
     /* Undo Toast */
@@ -2254,6 +2283,13 @@
         <button class="cozy-btn blush" onclick="resetDefaultRoutine()">Default Routine Reset</button>
       </div>
     </section>
+
+    <!-- Bottom Credit & Privacy Policy Link -->
+    <footer class="app-bottom-bar">
+      <span>Made by PikaBoy ♡</span>
+      <span>•</span>
+      <a href="./privacy.html">Privacy Policy</a>
+    </footer>
 
   </main>
 
