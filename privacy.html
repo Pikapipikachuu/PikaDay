@@ -25,6 +25,20 @@
       --shadow: 0 8px 24px rgba(92, 72, 62, 0.05);
     }
 
+    body.dark-mode {
+      --bg: #181413;
+      --paper: #231E1C;
+      --sage: #73A889;
+      --sage-dark: #A5D6B8;
+      --sage-soft: #22332A;
+      --blush-soft: #382325;
+      --text: #F2EAE4;
+      --muted: #A89A94;
+      --stitch: #473D39;
+      --border: #38302D;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -42,6 +56,10 @@
       min-height: 100vh;
     }
 
+    body.dark-mode {
+      background-image: radial-gradient(#332B28 0.85px, transparent 0.85px);
+    }
+
     .header {
       position: sticky;
       top: 0;
@@ -54,6 +72,10 @@
       justify-content: space-between;
       max-width: 540px;
       margin: 0 auto;
+    }
+
+    body.dark-mode .header {
+      background: rgba(24, 20, 19, 0.92);
     }
 
     .back-btn {
@@ -85,6 +107,15 @@
       color: #5C4742;
     }
 
+    body.dark-mode .back-btn {
+      color: #EADCD5;
+      border-color: #544843;
+    }
+
+    body.dark-mode .header-brand {
+      color: #EADCD5;
+    }
+
     .container {
       max-width: 540px;
       margin: 0 auto;
@@ -105,6 +136,10 @@
       padding: 18px 16px;
     }
 
+    body.dark-mode .policy-inner {
+      border-color: var(--stitch);
+    }
+
     .policy-hero {
       background: #F9EFEA;
       border: 1.5px dashed #E4D2C7;
@@ -114,11 +149,20 @@
       text-align: center;
     }
 
+    body.dark-mode .policy-hero {
+      background: #2B2421;
+      border-color: var(--stitch);
+    }
+
     .policy-hero h1 {
       font-family: "Patrick Hand", "Quicksand", sans-serif;
       font-size: 1.65rem;
       color: #5C4742;
       line-height: 1.2;
+    }
+
+    body.dark-mode .policy-hero h1 {
+      color: #EADCD5;
     }
 
     .policy-hero p {
@@ -155,6 +199,15 @@
       font-size: 0.84rem;
       font-weight: 600;
       color: #524743;
+    }
+
+    body.dark-mode .section-block {
+      border-bottom-color: #362E2B;
+    }
+
+    body.dark-mode .section-block p,
+    body.dark-mode .section-block li {
+      color: #D2C6C0;
     }
 
     .section-block ul {
@@ -276,6 +329,15 @@
   </main>
 
   <script>
+    (function syncSavedTheme() {
+      const t = localStorage.getItem("pikaday_theme");
+      if (t === "dark") {
+        document.body.classList.add("dark-mode");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#181413");
+      }
+    })();
+
     function goBackToApp() {
       if (window.history.length > 1 && document.referrer && document.referrer.indexOf("index.html") !== -1) {
         window.history.back();
