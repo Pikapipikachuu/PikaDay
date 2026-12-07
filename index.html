@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,6 +33,23 @@
       --shadow: 0 8px 24px rgba(92, 72, 62, 0.05);
     }
 
+    body.dark-mode {
+      --bg: #181413;
+      --paper: #231E1C;
+      --sage: #73A889;
+      --sage-dark: #A5D6B8;
+      --sage-soft: #22332A;
+      --blush: #E89B9B;
+      --blush-soft: #382325;
+      --lavender-soft: #2D2538;
+      --text: #F2EAE4;
+      --muted: #A89A94;
+      --stitch: #473D39;
+      --border: #38302D;
+      --danger: #E87A7A;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -59,6 +75,11 @@
       color: var(--text);
       line-height: 1.4;
       min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body.dark-mode {
+      background-image: radial-gradient(#332B28 0.85px, transparent 0.85px);
     }
 
     /* Header */
@@ -76,10 +97,44 @@
       margin: 0 auto;
     }
 
+    body.dark-mode .header {
+      background: rgba(24, 20, 19, 0.92);
+    }
+
     .header-left {
       display: flex;
       align-items: center;
       gap: 11px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      width: 35px;
+      height: 35px;
+      border-radius: 999px;
+      border: 1.5px dashed #D8C5B8;
+      background: var(--paper);
+      color: var(--text);
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, background-color 0.2s ease;
+    }
+
+    .theme-btn:active {
+      transform: scale(0.92);
+    }
+
+    body.dark-mode .theme-btn {
+      border-color: #544843;
     }
 
     .menu-btn {
@@ -96,6 +151,10 @@
       cursor: pointer;
       box-shadow: var(--shadow);
       transition: transform 0.14s ease;
+    }
+
+    body.dark-mode .menu-btn {
+      border-color: #544843;
     }
 
     .menu-btn:active {
@@ -118,6 +177,10 @@
       letter-spacing: 0.3px;
     }
 
+    body.dark-mode .header-title {
+      color: #EADCD5;
+    }
+
     .add-pill {
       background: var(--blush-soft);
       color: #A85757;
@@ -128,6 +191,11 @@
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    body.dark-mode .add-pill {
+      color: #F2B2B2;
+      border-color: #6E4245;
     }
 
     /* Main Container */
@@ -190,6 +258,22 @@
       border: 1.5px dashed #BDD8C7;
     }
 
+    body.dark-mode .mini-card.time-card,
+    body.dark-mode .mini-card.work-done-card {
+      background: #1F2E26;
+      border-color: #365243;
+    }
+
+    body.dark-mode .mini-card.water-card {
+      background: #332123;
+      border-color: #543538;
+    }
+
+    body.dark-mode .mini-card.work-left-card {
+      background: #292234;
+      border-color: #463A59;
+    }
+
     .mini-label {
       font-size: 0.73rem;
       font-weight: 700;
@@ -237,6 +321,11 @@
       min-width: 0;
     }
 
+    body.dark-mode .mini-next-box {
+      background: rgba(24, 20, 19, 0.62);
+      border-color: rgba(115, 168, 137, 0.3);
+    }
+
     .mini-next-title {
       font-size: 0.69rem;
       font-weight: 700;
@@ -255,6 +344,10 @@
       margin-top: 1px;
     }
 
+    body.dark-mode .mini-next-time {
+      color: #9CC2AB;
+    }
+
     .water-plus {
       background: #FFFFFF;
       color: #C46868;
@@ -267,6 +360,12 @@
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: 0 2px 6px rgba(196, 104, 104, 0.12);
+    }
+
+    body.dark-mode .water-plus {
+      background: #2C2422;
+      color: #F0A3A3;
+      border-color: #59393C;
     }
 
     .water-plus:active {
@@ -291,6 +390,10 @@
       line-height: 1.28;
     }
 
+    body.dark-mode .work-stat-row {
+      color: #C5B6D6;
+    }
+
     .work-stat-row b {
       font-weight: 700;
       color: var(--text);
@@ -307,6 +410,11 @@
       padding-top: 3px;
       border-top: 1px dashed #CDB9E8;
       line-height: 1.25;
+    }
+
+    body.dark-mode .work-stat-total {
+      color: #DFD2EE;
+      border-top-color: #4C3E63;
     }
 
     .work-done-body {
@@ -328,6 +436,10 @@
       border-radius: 8px;
     }
 
+    body.dark-mode .work-batch-pill {
+      background: rgba(24, 20, 19, 0.62);
+    }
+
     /* Active Snooze Pill */
     .snooze-pill {
       background: #FFF7DE;
@@ -341,6 +453,12 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+    }
+
+    body.dark-mode .snooze-pill {
+      background: #362E1B;
+      border-color: #66552E;
+      color: #F2D388;
     }
 
     .snooze-pill.hidden {
@@ -372,6 +490,10 @@
       overflow: hidden;
     }
 
+    body.dark-mode .journal-inner {
+      border-color: var(--stitch);
+    }
+
     .journal-head {
       display: grid;
       grid-template-columns: 112px 1fr;
@@ -384,6 +506,12 @@
       letter-spacing: 0.6px;
     }
 
+    body.dark-mode .journal-head {
+      background: #2B2421;
+      border-bottom-color: var(--stitch);
+      color: #C5B4AE;
+    }
+
     .journal-head div {
       padding: 9px 10px;
       text-align: center;
@@ -391,6 +519,10 @@
 
     .journal-head div:first-child {
       border-right: 1.5px dashed #E4D2C7;
+    }
+
+    body.dark-mode .journal-head div:first-child {
+      border-right-color: var(--stitch);
     }
 
     .journal-head div:last-child {
@@ -409,6 +541,11 @@
       overflow: hidden;
       border-bottom: 1px dashed #EFE4DC;
       background: #FCE3E3;
+    }
+
+    body.dark-mode .swipe-wrapper {
+      border-bottom-color: #362E2B;
+      background: #3D2223;
     }
 
     .swipe-wrapper:last-child {
@@ -431,6 +568,11 @@
       transition: opacity 0.14s ease;
     }
 
+    body.dark-mode .swipe-delete-bg {
+      background: linear-gradient(90deg, #4A2526, #3A2021);
+      color: #F4A2A2;
+    }
+
     /* Individual Planner Row */
     .planner-row {
       position: relative;
@@ -445,6 +587,10 @@
 
     .planner-row.is-now {
       background: #F4FBF6;
+    }
+
+    body.dark-mode .planner-row.is-now {
+      background: #1E2C24;
     }
 
     .planner-row.is-done .activity-main,
@@ -462,6 +608,10 @@
       justify-content: center;
       height: 100%;
       cursor: pointer;
+    }
+
+    body.dark-mode .time-col {
+      border-right-color: var(--stitch);
     }
 
     .time-pill {
@@ -490,6 +640,13 @@
     .swipe-wrapper:nth-child(6n+4) .time-pill { --pill-bg: #FDF2CC; color: #82651C; }
     .swipe-wrapper:nth-child(6n+5) .time-pill { --pill-bg: #E2F1FA; color: #2E6482; }
     .swipe-wrapper:nth-child(6n+6) .time-pill { --pill-bg: #FCE3EC; color: #87415C; }
+
+    body.dark-mode .swipe-wrapper:nth-child(6n+1) .time-pill { --pill-bg: #2E253B; color: #D5C2F0; }
+    body.dark-mode .swipe-wrapper:nth-child(6n+2) .time-pill { --pill-bg: #3B2720; color: #F2BFA9; }
+    body.dark-mode .swipe-wrapper:nth-child(6n+3) .time-pill { --pill-bg: #203328; color: #AEDBC0; }
+    body.dark-mode .swipe-wrapper:nth-child(6n+4) .time-pill { --pill-bg: #38301C; color: #EDD89B; }
+    body.dark-mode .swipe-wrapper:nth-child(6n+5) .time-pill { --pill-bg: #1E2F3A; color: #AED7F0; }
+    body.dark-mode .swipe-wrapper:nth-child(6n+6) .time-pill { --pill-bg: #3A212B; color: #F0B6CC; }
 
     .shift-tag {
       font-size: 0.62rem;
@@ -568,6 +725,11 @@
       transition: all 0.16s ease;
     }
 
+    body.dark-mode .check-circle {
+      background: #2B2523;
+      border-color: #594D48;
+    }
+
     .check-circle.checked {
       background: var(--sage);
       border-color: var(--sage);
@@ -590,8 +752,16 @@
       cursor: pointer;
     }
 
+    body.dark-mode .journal-footer-note {
+      color: #B8A7A0;
+    }
+
     .journal-footer-note:active {
       background: #F7EFEA;
+    }
+
+    body.dark-mode .journal-footer-note:active {
+      background: #2D2624;
     }
 
     .note-edit-bar {
@@ -628,11 +798,108 @@
       cursor: pointer;
     }
 
-    /* ================= DAILY WORK (3-LEVEL DRAG: BATCH -> SUBJECT -> CHAPTER) ================= */
+    /* ================= DAILY WORK (VIEW SWITCH + 3-LEVEL DRAG + CHAPTERS) ================= */
+    .work-view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+      min-height: 32px;
+    }
+
+    .work-view-bar.hidden {
+      display: none;
+    }
+
+    .work-view-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-left: 4px;
+    }
+
+    .batch-pills-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex: 1;
+      min-width: 0;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+
+    .batch-pills-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .batch-nav-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--paper);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .batch-nav-pill.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    .view-mode-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px dashed #D8C5B8;
+      background: var(--paper);
+      color: #6B5751;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    body.dark-mode .view-mode-btn {
+      border-color: #544843;
+      color: #D5C5BE;
+    }
+
     .batch-list {
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .batch-list.is-swipe-mode {
+      overflow: hidden;
+    }
+
+    @keyframes slideFromRight {
+      from { opacity: 0.35; transform: translateX(34px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideFromLeft {
+      from { opacity: 0.35; transform: translateX(-34px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .batch-card.anim-next {
+      animation: slideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .batch-card.anim-prev {
+      animation: slideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .batch-card {
@@ -674,6 +941,10 @@
       overflow: hidden;
     }
 
+    body.dark-mode .batch-inner {
+      border-color: var(--stitch);
+    }
+
     .batch-head {
       display: flex;
       align-items: center;
@@ -684,11 +955,9 @@
       gap: 8px;
     }
 
-    .batch-card:nth-child(5n+1) .batch-head { --batch-bg: #FDE5DA; color: #7C412E; }
-    .batch-card:nth-child(5n+2) .batch-head { --batch-bg: #EFE6FA; color: #564173; }
-    .batch-card:nth-child(5n+3) .batch-head { --batch-bg: #E2F3E8; color: #346348; }
-    .batch-card:nth-child(5n+4) .batch-head { --batch-bg: #E2F1FA; color: #2A5B78; }
-    .batch-card:nth-child(5n+5) .batch-head { --batch-bg: #FDF2CC; color: #785D1A; }
+    body.dark-mode .batch-head {
+      border-bottom-color: var(--stitch);
+    }
 
     .batch-title-wrap {
       display: flex;
@@ -729,12 +998,22 @@
       flex-shrink: 0;
     }
 
+    body.dark-mode .batch-count-pill,
+    body.dark-mode .batch-quick-add {
+      background: rgba(24, 20, 19, 0.62);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
     /* Subject Sub-Header inside Batch Card */
     .subject-group {
       position: relative;
       background: var(--paper);
       border-bottom: 1.5px dashed #E6D7CC;
       transition: box-shadow 0.16s ease;
+    }
+
+    body.dark-mode .subject-group {
+      border-bottom-color: var(--stitch);
     }
 
     .subject-group:last-child {
@@ -758,6 +1037,11 @@
       gap: 8px;
     }
 
+    body.dark-mode .subject-head {
+      background: #2A2321;
+      border-bottom-color: #3E3532;
+    }
+
     .subject-name-wrap {
       display: flex;
       align-items: center;
@@ -773,6 +1057,10 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    body.dark-mode .subject-pill {
+      color: #DFD2CC;
     }
 
     .subject-actions {
@@ -792,6 +1080,12 @@
       font-size: 0.69rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    body.dark-mode .sub-add-ch {
+      background: #322B28;
+      border-color: #4D423E;
+      color: #D8C9C3;
     }
 
     .sub-del-btn {
@@ -889,14 +1183,29 @@
       border-radius: 8px;
     }
 
+    body.dark-mode .lec-badge {
+      background: #2E2725;
+      color: #C9B9B3;
+    }
+
     .lec-badge.type-dpp {
       background: #EFE6FA;
       color: #5B4678;
     }
 
+    body.dark-mode .lec-badge.type-dpp {
+      background: #2E253B;
+      color: #D5C2F0;
+    }
+
     .lec-badge.type-rev {
       background: #FDF2CC;
       color: #82651C;
+    }
+
+    body.dark-mode .lec-badge.type-rev {
+      background: #38301C;
+      color: #EDD89B;
     }
 
     .lec-badge.done {
@@ -983,12 +1292,20 @@
       text-align: center;
     }
 
+    body.dark-mode .app-bottom-bar {
+      border-top-color: var(--stitch);
+    }
+
     .app-bottom-bar a {
       color: #7D645D;
       text-decoration: underline;
       text-decoration-style: dashed;
       text-underline-offset: 3px;
       cursor: pointer;
+    }
+
+    body.dark-mode .app-bottom-bar a {
+      color: #C7B6AF;
     }
 
     .app-bottom-bar a:active {
@@ -1069,6 +1386,10 @@
       box-shadow: 10px 0 32px rgba(59, 51, 48, 0.12);
     }
 
+    body.dark-mode .drawer {
+      background-image: radial-gradient(#332B28 0.8px, transparent 0.8px);
+    }
+
     .drawer.open {
       transform: translateX(0);
     }
@@ -1087,6 +1408,11 @@
       border-radius: 16px;
       padding: 11px 12px;
       background: linear-gradient(145deg, #FFFDFB, #FDF4EE);
+    }
+
+    body.dark-mode .drawer-brand-inner {
+      border-color: var(--stitch);
+      background: linear-gradient(145deg, #27211F, #2E2522);
     }
 
     .drawer-brand-top {
@@ -1134,6 +1460,10 @@
       line-height: 1.1;
     }
 
+    body.dark-mode .drawer-brand-card h2 {
+      color: #EADCD5;
+    }
+
     .drawer-tagline {
       font-size: 0.72rem;
       font-weight: 600;
@@ -1153,6 +1483,12 @@
       font-weight: 700;
       padding: 4px 11px;
       border-radius: 999px;
+    }
+
+    body.dark-mode .streak-pill {
+      background: #382E1B;
+      border-color: #63512E;
+      color: #F0CF89;
     }
 
     .profile-box {
@@ -1260,6 +1596,10 @@
       background: #FFFFFF;
     }
 
+    body.dark-mode .nav-item.active .nav-icon-pill {
+      background: #1B2821;
+    }
+
     .nav-badge {
       font-size: 0.7rem;
       font-weight: 700;
@@ -1267,6 +1607,11 @@
       color: #5B4678;
       padding: 2px 8px;
       border-radius: 999px;
+    }
+
+    body.dark-mode .nav-badge {
+      background: #2E253B;
+      color: #D5C2F0;
     }
 
     .drawer-bottom-group {
@@ -1380,6 +1725,10 @@
       text-overflow: ellipsis;
     }
 
+    body.dark-mode .audio-file-status {
+      color: #DFD2CC;
+    }
+
     .audio-import-actions {
       display: flex;
       gap: 7px;
@@ -1428,6 +1777,7 @@
       font-size: 0.92rem;
       font-weight: 700;
       text-align: center;
+      color: var(--text);
     }
 
     .goal-row input[type="text"] {
@@ -1621,12 +1971,17 @@
       color: #5C4742;
     }
 
+    body.dark-mode .sheet-head h3 {
+      color: #EADCD5;
+    }
+
     .close-x {
       width: 32px;
       height: 32px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
+      color: var(--text);
       font-size: 0.9rem;
       cursor: pointer;
     }
@@ -1709,6 +2064,10 @@
       font-weight: 700;
       color: #5C4742;
       margin-bottom: 5px;
+    }
+
+    body.dark-mode .count-mini-box span {
+      color: #D5C5BE;
     }
 
     .count-mini-box input {
@@ -1827,11 +2186,20 @@
       gap: 8px;
     }
 
+    body.dark-mode .chapter-popup-head {
+      background: #2B2421;
+      border-bottom-color: var(--stitch);
+    }
+
     .chapter-popup-title {
       font-family: "Patrick Hand", "Quicksand", sans-serif;
       font-size: 1.24rem;
       font-weight: 700;
       color: #5C4742;
+    }
+
+    body.dark-mode .chapter-popup-title {
+      color: #EADCD5;
     }
 
     .chapter-popup-toolbar {
@@ -1937,6 +2305,10 @@
       transition: background 0.14s ease, border-color 0.14s ease;
     }
 
+    body.dark-mode .chapter-option-btn {
+      background: #282220;
+    }
+
     .chapter-option-btn:active {
       background: var(--sage-soft);
       border-color: var(--sage);
@@ -1964,6 +2336,11 @@
       text-align: center;
     }
 
+    body.dark-mode .chapter-popup-foot {
+      background: #26201E;
+      border-top-color: var(--stitch);
+    }
+
     .custom-ch-link {
       background: none;
       border: none;
@@ -1972,6 +2349,10 @@
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    body.dark-mode .custom-ch-link {
+      color: #E5A4A4;
     }
   </style>
 </head>
@@ -1991,7 +2372,10 @@
       </button>
       <div class="header-title" id="headerTitle">PikaDay ♡</div>
     </div>
-    <button class="add-pill" id="headerAddBtn" onclick="handleHeaderAddClick()">+ Slot</button>
+    <div class="header-right">
+      <button class="theme-btn" id="themeToggleBtn" aria-label="Day / Night Mode" title="Day / Night Mode" onclick="toggleTheme()">🌙</button>
+      <button class="add-pill" id="headerAddBtn" onclick="handleHeaderAddClick()">+ Slot</button>
+    </div>
   </header>
 
   <!-- Cozy Left Drawer (3-Lines Menu) -->
@@ -2148,6 +2532,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Compact View Switch & Batch Selector Bar -->
+      <div class="work-view-bar" id="workViewBar"></div>
 
       <div class="batch-list" id="dailyWorkList"></div>
       <div class="work-helper-tip" id="workHelperTip">
@@ -2688,6 +3075,9 @@
       dailyWork: JSON.parse(JSON.stringify(DEFAULT_DAILY_WORK)),
       chapterLang: "en",
       userName: "Pika Boy",
+      theme: localStorage.getItem("pikaday_theme") || "light",
+      workViewMode: "list",
+      activeBatchIndex: 0,
       waterCount: 0,
       waterGoal: 8,
       stickyNote: "Consistency today, success tomorrow ♡",
@@ -2978,6 +3368,13 @@
           if (typeof p.userName === "string") {
             state.userName = p.userName;
           }
+          const savedTheme = localStorage.getItem("pikaday_theme") || p.theme;
+          if (savedTheme === "dark" || savedTheme === "light") {
+            state.theme = savedTheme;
+          }
+          if (p.workViewMode === "swipe" || p.workViewMode === "list") {
+            state.workViewMode = p.workViewMode;
+          }
           state.waterGoal = p.waterGoal || 8;
           state.stickyNote = p.stickyNote || "Consistency today, success tomorrow ♡";
           state.streakCount = p.streakCount || 0;
@@ -3014,12 +3411,38 @@
         } catch (e) {}
       }
       state.dateKey = getTodayKey();
+      applyTheme();
       recheckTodayQualification();
       syncSoundControlsUI();
       saveState();
     }
 
+    function applyTheme() {
+      const isDark = state.theme === "dark";
+      document.body.classList.toggle("dark-mode", isDark);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.textContent = isDark ? "☀️" : "🌙";
+        btn.title = isDark ? "Day Mode On Karein" : "Night Mode On Karein";
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", isDark ? "#181413" : "#FDF7F2");
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("pikaday_theme", state.theme);
+      applyTheme();
+      saveState();
+      if (currentPage === "dailywork") {
+        renderDailyWork();
+      }
+    }
+
     function saveState() {
+      localStorage.setItem("pikaday_theme", state.theme);
       localStorage.setItem("pika_day_v1", JSON.stringify(state));
       syncSoundPrefsToNative();
       syncNativeAlarms();
@@ -3419,7 +3842,7 @@
       closeDrawer();
     }
 
-    /* ================= DAILY WORK (3-LEVEL DRAG + LEC/DPP/REV + SWIPE DELETE) ================= */
+    /* ================= DAILY WORK (VIEW SWITCH + 3-LEVEL DRAG + LEC/DPP/REV + SWIPE) ================= */
     function syncDailyWorkOrderFromDOM() {
       const orderedIds = [...document.querySelectorAll("#dailyWorkList .swipe-wrapper[data-work-id]")]
         .map(el => el.dataset.workId);
@@ -3539,7 +3962,54 @@
       handleEl.addEventListener("touchcancel", finishDrag);
     }
 
-    function renderDailyWork() {
+    function toggleWorkViewMode() {
+      state.workViewMode = state.workViewMode === "swipe" ? "list" : "swipe";
+      saveState();
+      renderDailyWork();
+    }
+
+    function selectSwipeBatch(idx, animDir = "") {
+      state.activeBatchIndex = idx;
+      renderDailyWork(animDir);
+    }
+
+    function attachBatchHorizontalSwipe(card, batchCount) {
+      if (batchCount <= 1) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      card.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        if (document.body.dataset.draggingWork === "1") return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      card.addEventListener("touchend", (e) => {
+        if (!tracking || document.body.dataset.draggingWork === "1") return;
+        tracking = false;
+        const touch = e.changedTouches && e.changedTouches[0];
+        if (!touch) return;
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) {
+            lastSwipedAt = Date.now();
+            const nextIdx = (state.activeBatchIndex + 1) % batchCount;
+            selectSwipeBatch(nextIdx, "next");
+          } else if (!e.target.closest(".work-row")) {
+            lastSwipedAt = Date.now();
+            const prevIdx = (state.activeBatchIndex - 1 + batchCount) % batchCount;
+            selectSwipeBatch(prevIdx, "prev");
+          }
+        }
+      }, { passive: true });
+    }
+
+    function renderDailyWork(animDir = "") {
       const items = state.dailyWork || [];
       const totalLec = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.lec) || 0)), 0);
       const totalDpp = items.reduce((s, it) => s + (it.done ? 0 : Math.max(0, Number(it.dpp) || 0)), 0);
@@ -3577,30 +4047,94 @@
       document.getElementById("workDoneCount").textContent = `${doneItems} / ${items.length}`;
       updateDrawerUI();
 
+      const viewBar = document.getElementById("workViewBar");
       const listEl = document.getElementById("dailyWorkList");
       const tipEl = document.getElementById("workHelperTip");
       listEl.innerHTML = "";
 
       if (!items.length) {
+        if (viewBar) viewBar.classList.add("hidden");
         if (tipEl) tipEl.style.display = "none";
         listEl.innerHTML = `<div class="empty-work-box">Abhi koi Daily Work nahi hai 🌿<br/>Upar <b>+ Work</b> dabakar apna batch, subject aur chapter add karo!</div>`;
         return;
       }
+
+      if (viewBar) viewBar.classList.remove("hidden");
       if (tipEl) tipEl.style.display = "block";
 
-      batchOrder.forEach(batchName => {
+      const isSwipeMode = state.workViewMode === "swipe";
+      listEl.classList.toggle("is-swipe-mode", isSwipeMode);
+
+      if (state.activeBatchIndex >= batchOrder.length) {
+        state.activeBatchIndex = Math.max(0, batchOrder.length - 1);
+      }
+
+      if (viewBar) {
+        if (isSwipeMode) {
+          const pillsHtml = batchOrder.map((b, idx) =>
+            `<button type="button" class="batch-nav-pill ${idx === state.activeBatchIndex ? "active" : ""}" onclick="selectSwipeBatch(${idx}, '${idx > state.activeBatchIndex ? "next" : "prev"}')">${escapeHtml(b)}</button>`
+          ).join("");
+          viewBar.innerHTML = `
+            <div class="batch-pills-scroll">${pillsHtml}</div>
+            <button type="button" class="view-mode-btn" onclick="toggleWorkViewMode()">☰ List</button>
+          `;
+          const activePill = viewBar.querySelector(".batch-nav-pill.active");
+          if (activePill) {
+            activePill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+          if (tipEl) {
+            tipEl.textContent = "Left/Right swipe = agla batch • 2s hold = move • Right swipe ch = delete ✦";
+          }
+        } else {
+          viewBar.innerHTML = `
+            <span class="work-view-label">📚 All Batches (${batchOrder.length})</span>
+            <button type="button" class="view-mode-btn" onclick="toggleWorkViewMode()">⇄ Swipe</button>
+          `;
+          if (tipEl) {
+            tipEl.textContent = "2s hold (Batch / Subject / Chapter) = move • Right swipe = delete ✦";
+          }
+        }
+      }
+
+      const batchesToRender = isSwipeMode
+        ? [batchOrder[state.activeBatchIndex]]
+        : batchOrder;
+
+      batchesToRender.forEach(batchName => {
+        const originalIndex = batchOrder.indexOf(batchName);
+        const colorIndex = (originalIndex % 5) + 1;
         const bGroup = batchMap[batchName];
         const batchCountLeft = bGroup.items.reduce((s, it) => s + getItemTotalRemaining(it), 0);
 
         const card = document.createElement("div");
         card.className = "batch-card";
+        if (isSwipeMode && animDir === "next") card.classList.add("anim-next");
+        if (isSwipeMode && animDir === "prev") card.classList.add("anim-prev");
         card.dataset.batch = batchName;
 
         const inner = document.createElement("div");
         inner.className = "batch-inner";
 
+        const darkColors = {
+          1: ["#3B2720", "#F2BFA9"],
+          2: ["#2E253B", "#D5C2F0"],
+          3: ["#203328", "#AEDBC0"],
+          4: ["#1E2F3A", "#AED7F0"],
+          5: ["#38301C", "#EDD89B"]
+        };
+        const lightColors = {
+          1: ["#FDE5DA", "#7C412E"],
+          2: ["#EFE6FA", "#564173"],
+          3: ["#E2F3E8", "#346348"],
+          4: ["#E2F1FA", "#2A5B78"],
+          5: ["#FDF2CC", "#785D1A"]
+        };
+        const palette = state.theme === "dark" ? darkColors[colorIndex] : lightColors[colorIndex];
+
         const head = document.createElement("div");
         head.className = "batch-head";
+        head.style.background = palette[0];
+        head.style.color = palette[1];
         head.innerHTML = `
           <div class="batch-title-wrap">
             <span class="batch-name">${escapeHtml(batchName)}</span>
@@ -3611,13 +4145,16 @@
         `;
         inner.appendChild(head);
 
-        // Level 1 Drag: Hold Batch Header (not +Add button) for 2s to reorder Batch Card
-        attachScopedLongPressDrag({
-          handleEl: head,
-          itemEl: card,
-          parentContainer: listEl,
-          siblingSelector: ".batch-card"
-        });
+        if (!isSwipeMode) {
+          attachScopedLongPressDrag({
+            handleEl: head,
+            itemEl: card,
+            parentContainer: listEl,
+            siblingSelector: ".batch-card"
+          });
+        } else {
+          attachBatchHorizontalSwipe(card, batchOrder.length);
+        }
 
         const subjectsContainer = document.createElement("div");
         subjectsContainer.className = "batch-subjects-container";
@@ -3642,7 +4179,6 @@
           `;
           subWrap.appendChild(subHead);
 
-          // Level 2 Drag: Hold Subject Header (not +Ch or X) for 2s to reorder within this Batch only
           attachScopedLongPressDrag({
             handleEl: subHead,
             itemEl: subWrap,
@@ -3767,7 +4303,6 @@
               sendWorkToTimetable(it.id);
             });
 
-            // Level 3 Drag: Hold Chapter Area (not buttons) for 2s to reorder within this Subject only
             attachScopedLongPressDrag({
               handleEl: row,
               itemEl: swipeWrap,
@@ -4097,7 +4632,6 @@
           it.done = (lec + dpp + rev === 0);
         }
       } else {
-        // Merge into the SAME chapter card if Batch + Subject + Chapter already exist
         const existing = state.dailyWork.find(x =>
           (x.batch || "").trim().toLowerCase() === batch.toLowerCase() &&
           (x.subject || "").trim().toLowerCase() === subject.toLowerCase() &&
@@ -4123,6 +4657,10 @@
           });
         }
       }
+
+      const uniqueBatchesAfter = [...new Set((state.dailyWork || []).map(x => (x.batch || "General").trim()))];
+      const newIdx = uniqueBatchesAfter.indexOf(batch);
+      if (newIdx !== -1) state.activeBatchIndex = newIdx;
 
       saveState();
       closeWorkModal();
@@ -4859,6 +5397,8 @@
         dailyWork: state.dailyWork,
         chapterLang: state.chapterLang,
         userName: state.userName,
+        theme: state.theme,
+        workViewMode: state.workViewMode,
         waterGoal: state.waterGoal,
         stickyNote: state.stickyNote,
         streakCount: state.streakCount,
@@ -4890,6 +5430,13 @@
         }
         if (parsed.chapterLang === "hi" || parsed.chapterLang === "en") state.chapterLang = parsed.chapterLang;
         if (typeof parsed.userName === "string") state.userName = parsed.userName;
+        if (parsed.theme === "dark" || parsed.theme === "light") {
+          state.theme = parsed.theme;
+          applyTheme();
+        }
+        if (parsed.workViewMode === "swipe" || parsed.workViewMode === "list") {
+          state.workViewMode = parsed.workViewMode;
+        }
         if (parsed.waterGoal) state.waterGoal = parsed.waterGoal;
         if (parsed.stickyNote) state.stickyNote = parsed.stickyNote;
         if (typeof parsed.streakCount === "number") state.streakCount = parsed.streakCount;
